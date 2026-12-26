@@ -24,6 +24,30 @@ export function inventoryFor(state, customerId) {
   return { customer, projects: owned('projects'), areas: owned('areas'), devices: owned('devices') }
 }
 
+// The live deployment is read-only and is never merged into the editable archive.
+export function liveInventoryFor(services, { customerId, instance }) {
+  const matches = services.filter(service => service.role === 'customer' &&
+    (customerId ? service.tenantId === customerId : instance && service.id === instance))
+  if (matches.length !== 1 || (instance && matches[0].id !== instance)) return null
+  const [station] = matches
+  const { inventory } = station
+  if (inventory?.access !== 'demo') return { access:inventory?.access, devices:[], gateways:[] }
+  const gateways = services.filter(g => g.role === 'gateway' && g.customerId === station.id &&
+    (!g.tenantId || g.tenantId === station.tenantId))
+  const devices = []
+  for (const site of inventory.sites) {
+    for (const device of site.devices) {
+      const gateway = device.gatewayId ? gateways.find(g => g.id === device.gatewayId)
+        : gateways.length === 1 ? gateways[0] : null
+      if (!gateway && (device.gatewayId || gateways.length > 1)) continue
+      const key = JSON.stringify([station.id, site.id, gateway?.id, device.id])
+      const keywords = searchKey([site.name, site.id, device.name, device.id, gateway?.name, gateway?.id].join(' '))
+      devices.push({ site, device, gateway, key, keywords, index:devices.length })
+    }
+  }
+  return { access:inventory.access, station, gateways, devices }
+}
+
 function required(value, label, limit) {
   const result = typeof value === 'string' ? value.trim() : ''
   if (!result || result.length > limit) throw new Error(label + '须为 1 至 ' + limit + ' 个字符。')

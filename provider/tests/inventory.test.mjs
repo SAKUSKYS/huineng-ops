@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import { demoState } from '../site/fixtures.js'
-import { instancePoints, inventoryFor, inventorySnapshot, pointCsv, saveInventory } from '../site/inventory-state.js'
+import { instancePoints, inventoryFor, liveInventoryFor, inventorySnapshot, pointCsv, saveInventory } from '../site/inventory-state.js'
 import { getCustomerTickets, LOCAL_TICKET_CUSTOMER, readState, resetDemo, STORAGE_KEY, ticketCustomers } from '../site/state.js'
 
 const catalogue = JSON.parse(await readFile(new URL('../site/yq-catalog.json', import.meta.url), 'utf8'))
@@ -13,8 +13,54 @@ Object.defineProperty(globalThis, 'localStorage', { value: {
 } })
 Object.defineProperty(globalThis, 'navigator', { value: {} })
 const customerId = LOCAL_TICKET_CUSTOMER
+
+test('live device ownership is scoped to one instance, with no cross-tenant or restricted data', () => {
+  const station = { id:'solar', role:'customer', tenantId:'park', inventory:{ access:'demo', sites:[
+    { id:'pv', name:'厂房', devices:[{id:'pv1',gatewayId:'east'}, {id:'pv2',gatewayId:'west'},
+      {id:'foreign',gatewayId:'other'}, {id:'unknown'}] },
+  ] } }
+  const services = [station, { ...station, id:'shared' },
+    ...['east','west','other'].map(id => ({ id, role:'gateway', customerId:id === 'other' ? 'shared' : 'solar' }))]
+  assert.equal(liveInventoryFor(services, { customerId:'park' }), null)
+  const result = liveInventoryFor(services, { instance:'solar' })
+  assert.deepEqual(result.devices.map(row => [row.device.id,row.gateway.id]), [['pv1','east'],['pv2','west']])
+  assert.match(result.devices[1].keywords,/west/)
+  station.inventory.access = 'restricted'
+  assert.deepEqual(liveInventoryFor(services, { instance:'solar' }), { access:'restricted', devices:[], gateways:[] })
+})
 const save = (kind, input, customer = customerId, expectedRevision = readState().revision) =>
   saveInventory({ kind, input, customerId: customer, expectedRevision, catalogue })
+
+test('solar defaults and untouched single-gateway archives share the same two inverter bindings', async () => {
+  await resetDemo(readState().revision)
+  const id = 'HN-PV'
+  const state = readState()
+  const current = inventoryFor(state, id)
+  assert.deepEqual(current.devices.map(d => [d.code, d.name, d.role, d.gatewayId]), [
+    ['pv-east', '东区光伏采集网关', 'gateway', null], ['pv1', '东区 1 号逆变器', 'device', 'pv-east'],
+    ['pv-west', '西区光伏采集网关', 'gateway', null], ['pv2', '西区 2 号逆变器', 'device', 'pv-west'],
+  ])
+  assert.ok(current.devices.every(d => d.siteId === 'PV-01' && d.areaId === current.areas[0].id))
+  state.inventory.devices = state.inventory.devices.filter(d => d.customerId !== id)
+  state.inventory.devices.push({ id: 'HN-PV-GW-01', customerId: id, siteId: 'PV-01', areaId: 'HN-PV-AREA-01',
+    code: 'HN-PV-GW', name: '东区屋顶光伏电站采集网关', modelId: null, role: 'gateway', gatewayId: null })
+  storage.set(STORAGE_KEY, JSON.stringify(state))
+  assert.deepEqual(inventoryFor(readState(), id), current)
+  await save('device', { ...current.devices[1], name: '自定义逆变器' }, id)
+  assert.equal(inventoryFor(readState(), id).devices[1].name, '自定义逆变器')
+  for (const edit of [
+    inv => { inv.devices.at(-1).name = '用户网关' },
+    inv => { inv.projects.find(p => p.customerId === id).description = '用户项目' },
+    inv => { inv.specialistSites[id][0].name = '用户站点' },
+    inv => { inv.areas.find(a => a.customerId === id).name = '用户区域' },
+    inv => inv.devices.push({ ...inv.devices.at(-1), id: 'extra', code: 'extra' }),
+  ]) {
+    const custom = structuredClone(state)
+    edit(custom.inventory)
+    storage.set(STORAGE_KEY, JSON.stringify(custom))
+    assert.deepEqual(readState().inventory, custom.inventory)
+  }
+})
 
 test('specialist archives persist per customer, survive a failed transaction and reset independently of the park', async () => {
   await resetDemo(readState().revision)

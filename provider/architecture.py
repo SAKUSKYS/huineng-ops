@@ -114,6 +114,9 @@ def inventory(target, data):
             devices_left -= 1
             require(isinstance(device["online"], bool))
             public_device.update(online=device["online"], points=[])
+            if "gatewayId" in device:
+                require(isinstance(device["gatewayId"], str) and re.fullmatch(r"[A-Za-z0-9_-]{1,64}", device["gatewayId"]))
+                public_device["gatewayId"] = device["gatewayId"]
             public_site["devices"].append(public_device)
             for point, public_point in items(device["points"], points_left):
                 points_left -= 1

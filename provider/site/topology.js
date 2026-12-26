@@ -1,4 +1,6 @@
 // The topology is a view of the central cache. Never poll customer or gateway endpoints here.
+import { siteGateways, gatewayState } from './desk.js'
+
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 })[c])
@@ -31,13 +33,15 @@ const here = site => site.connection === 'local'
 const source = site => here(site) ? '本机' : '远程'
 const mode = gateway => gateway.mode === 'ingest' ? '设备接入' : '网关仿真'
 const unconfirmed = site => !here(site) && ['pending', 'offline'].includes(site.linkStatus)
-const gatewayState = site => unconfirmed(site) ? 'unknown' : site.gateway?.status
 const mark = (state, prefix = '') => {
   const value = Object.hasOwn(states, state) || Object.hasOwn(links, state) ? state : 'unknown'
   return `<span class="tp-mark" data-state="${value}">${prefix}${states[value] || links[value]}</span>`
 }
 const row = (label, value) => `<div><dt>${label}</dt><dd>${value}</dd></div>`
 const key = (type, id) => type + ':' + id
+const gatewayKey = (site, gateway) => key('gateway', site.id + (siteGateways(site).length > 1 ? ':' + gateway.id : ''))
+const ownsNode = (site, selected) => selected === key('site', site.id) ||
+  siteGateways(site).some(g => selected === gatewayKey(site, g))
 const project = site => [site.projectId, site.release].filter(Boolean).map(esc).join(' · ') || '—'
 const node = (id, selected, role, label, sub, detail) =>
   `<button type="button" class="tp-node" data-node="${esc(id)}" data-type="${role}" aria-pressed="${selected === id}">
@@ -52,13 +56,14 @@ function serviceNode(service, selected) {
 }
 
 function pair(site, selected) {
-  const g = site.gateway
+  const group = siteGateways(site)
   const station = node(key('site', site.id), selected, 'site', site.name,
     `${source(site)} · ${esc(site.tenantName || site.tenantId)}`,
     `${mark(site.linkStatus, '管理')}<small title="最近联络 ${time(site.lastContactAt, true)}">${time(site.lastContactAt)}</small>`)
-  const gateway = g ? node(key('gateway', site.id), selected, 'gateway', g.name || g.id, mode(g),
-    `${mark(gatewayState(site), '网关')}<small title="最近上报 ${time(g.lastDeliveredAt, true)}">${time(g.lastDeliveredAt)}</small>`)
-    : '<span class="tp-absent">未绑定网关</span>'
+  const nodes = group.map(g => node(gatewayKey(site, g), selected, 'gateway', g.name || g.id, mode(g),
+    `${mark(gatewayState(site, g), '网关')}<small title="最近上报 ${time(g.lastDeliveredAt, true)}">${time(g.lastDeliveredAt)}</small>`))
+  const gateway = nodes.length > 1 ? `<div class="tp-gateways">${nodes.join('')}</div>`
+    : nodes[0] || '<span class="tp-absent">未绑定网关</span>'
   return `<div class="tp-pair" data-link="${site.linkStatus}">${station}${gateway}</div>`
 }
 
@@ -69,10 +74,11 @@ const internalLink = (page, id, name) => `<a class="text-link" href="#/${page}?$
 
 function details(selected, infrastructure, sites, resolveCustomer) {
   const service = infrastructure.find(s => key(s.role, s.id) === selected)
-  const site = sites.find(s => key('site', s.id) === selected || key('gateway', s.id) === selected)
+  const site = sites.find(s => ownsNode(s, selected))
   if (!service && !site) return ''
-  const gateway = site?.gateway
-  const isGateway = selected.startsWith('gateway:')
+  const group = siteGateways(site)
+  const gateway = group.find(g => gatewayKey(site, g) === selected)
+  const isGateway = Boolean(gateway)
   const role = service?.role || (isGateway ? 'gateway' : 'site')
   const label = service?.name || (isGateway ? gateway.name || gateway.id : site.name)
   const heading = `<div class="tp-title">${icon(role)}<h2>${esc(label)}</h2></div>`
@@ -93,7 +99,8 @@ function details(selected, infrastructure, sites, resolveCustomer) {
   const customer = here(site) && resolveCustomer?.(site)
   const localLinks = here(site) ? [
     internalLink('architecture', site.id, '平台架构'),
-    gateway ? internalLink('gateway-points', site.id, '网关与点表') : '',
+    internalLink('inventory', site.id, '实时设备'),
+    group.length ? internalLink('gateway-points', site.id, '网关与点表') : '',
   ].join('') : ''
   return heading + (customer?.actions || '') + `<dl>
     ${row('客户', esc(site.tenantName || site.tenantId))}
@@ -109,11 +116,11 @@ function details(selected, infrastructure, sites, resolveCustomer) {
   ${previous ? `<p class="tp-caution">${site.linkStatus === 'pending' ? '尚未收到首次联络' : '管理联络未更新，采样与设备数量为上次记录'}</p>` : ''}
   <dl>
     ${row('项目服务', mark(unconfirmed(site) ? 'unknown' : site.status))}
-    ${gateway ? row('网关编号', esc(gateway.id)) + row('采集模式', mode(gateway)) +
-      row('网关状态', mark(gatewayState(site))) + row('最近上报', time(gateway.lastDeliveredAt, true))
-      : row('采集网关', '未绑定')}
-    ${row(previous ? '上次在线设备' : '在线设备', assetCount)}
-    ${row('最近采样', time(site.lastSampleAt, true))}
+    ${(gateway ? [gateway] : group).map(g => row('网关编号', esc(g.id)) + row('采集模式', mode(g)) +
+      row('网关状态', mark(gatewayState(site, g))) + row('最近上报', time(g.lastDeliveredAt, true))).join('') ||
+      row('采集网关', '未绑定')}
+    ${row(previous ? '上次在线设备' : isGateway && group.length > 1 ? '项目在线设备' : '在线设备', assetCount)}
+    ${row(isGateway && group.length > 1 ? '项目最近采样' : '最近采样', time(site.lastSampleAt, true))}
   </dl>${localLinks ? `<div class="tp-actions">${localLinks}</div>` : ''}`
 }
 
@@ -139,10 +146,13 @@ function wire(stage) {
   for (const pair of projects) {
     const site = position(pair.firstElementChild)
     paths += `<path data-state="${pair.dataset.link}" d="M${branch} ${site.y}H${site.left}"/>`
-    const box = pair.querySelector('[data-type="gateway"]')
-    if (!box) continue
-    const gateway = position(box)
-    paths += `<path class="tp-send" data-state="${box.querySelector('.tp-mark').dataset.state}" d="M${gateway.left} ${gateway.y}H${site.right + 2}m5 -4 -5 4 5 4"/>`
+    const boxes = pair.querySelectorAll('[data-type="gateway"]')
+    boxes.forEach((box, index) => {
+      const gateway = position(box)
+      const x = (site.right + gateway.left) / 2
+      const y = site.y + 36 * ((index + .5) / boxes.length - .5)
+      paths += `<path class="tp-send" data-state="${box.querySelector('.tp-mark').dataset.state}" d="M${gateway.left} ${gateway.y}C${x} ${gateway.y} ${x} ${y} ${site.right + 2} ${y}m5 -4 -5 4 5 4"/>`
+    })
   }
   svg.innerHTML = paths
 }
@@ -154,7 +164,8 @@ function valid(snapshot) {
     snapshot.infrastructure.every(s => ['provider', 'monitor', 'website', 'control'].includes(s.role) && text(s.id) && text(s.name)) &&
     Array.isArray(snapshot.sites) && snapshot.sites.every(s => text(s.id) && text(s.name) &&
       ['local', 'remote'].includes(s.connection) && Object.hasOwn(links, s.linkStatus) &&
-      (!s.gateway || text(s.gateway.id)))
+      (!s.gateway || text(s.gateway.id)) && (s.gateways === undefined ||
+        Array.isArray(s.gateways) && s.gateways.every(g => text(g?.id))))
 }
 
 const perPage = 6
@@ -205,10 +216,11 @@ export function mountTopology(root, instance, resolveCustomer, onSelection) {
     const query = search.value.trim().toLowerCase()
     const matches = sites.filter(site => {
       if (location.value && location.value !== site.connection) return false
-      if (state.value === 'gateway' ? !['degraded', 'down'].includes(gatewayState(site)) :
+      const gateways = siteGateways(site)
+      if (state.value === 'gateway' ? !gateways.some(g => ['degraded', 'down'].includes(gatewayState(site, g))) :
         state.value && site.linkStatus !== state.value) return false
       const customer = query && here(site) && resolveCustomer?.(site)
-      return [site.id, site.name, site.tenantId, site.tenantName, site.projectId, site.gateway?.id, site.gateway?.name,
+      return [site.id, site.name, site.tenantId, site.tenantName, site.projectId, ...gateways.flatMap(g => [g.id, g.name]),
         customer?.id, customer?.name, here(site) && String(site.port || '')]
         .some(text => typeof text === 'string' && text.toLowerCase().includes(query))
     })
@@ -216,7 +228,7 @@ export function mountTopology(root, instance, resolveCustomer, onSelection) {
     page = Math.min(page, Math.max(0, pages - 1))
     const visible = matches.slice(page * perPage, (page + 1) * perPage)
     if (!infrastructure.some(s => selected === key(s.role, s.id)) &&
-        !visible.some(s => selected === key('site', s.id) || s.gateway && selected === key('gateway', s.id))) {
+        !visible.some(s => ownsNode(s, selected))) {
       selected = visible.length ? key('site', visible[0].id) : key(center.role, center.id)
       dialog.close()
     }
@@ -226,7 +238,7 @@ export function mountTopology(root, instance, resolveCustomer, onSelection) {
       return count ? `<span data-state="${code}">${count} ${links[code]}</span>` : ''
     }).join('')
     get('.tp-summary').innerHTML = `<b>${sites.length} 个项目</b>管理连接 ${summary}`
-    get('.tp-legend small').textContent = `${matches.length} 个项目 · ${matches.filter(s => s.gateway).length} 个网关`
+    get('.tp-legend small').textContent = `${matches.length} 个项目 · ${matches.flatMap(siteGateways).length} 个网关`
     stage.innerHTML = serviceNode(center, selected) + (visible.length
       ? `<div class="tp-rows">${visible.map(site => pair(site, selected)).join('')}</div><svg class="tp-lines" aria-hidden="true"></svg>`
       : `<p class="tp-empty">${sites.length ? '暂无匹配项目' : '暂无已登记项目'}</p>`)
@@ -238,7 +250,7 @@ export function mountTopology(root, instance, resolveCustomer, onSelection) {
       ? `<h2>独立服务</h2><div>${others.map(s => serviceNode(s, selected)).join('')}</div>` : ''
     const focusLink = document.activeElement?.closest('.tp-details a, .tp-popup a')
     const content = details(selected, infrastructure, sites, resolveCustomer)
-    const station = visible.find(s => key('site',s.id) === selected || key('gateway',s.id) === selected)
+    const station = visible.find(s => ownsNode(s, selected))
     onSelection?.(station && here(station) && instance === station.id ? resolveCustomer?.(station)?.id : null)
     panel.innerHTML = content
     if (dialog.open) get('.tp-popup').innerHTML = content
@@ -304,7 +316,7 @@ export function mountTopology(root, instance, resolveCustomer, onSelection) {
     } else if (button.dataset.node) {
       selected = button.dataset.node
       // Returning from a customer page should restore the selected station.
-      const station = snapshot.sites.find(s => key('site',s.id) === selected || key('gateway',s.id) === selected)
+      const station = snapshot.sites.find(s => ownsNode(s, selected))
       instance = station?.id
       history.replaceState(null, '', '#/topology' + (station ? '?' + new URLSearchParams({ instance: station.id }) : ''))
       render()

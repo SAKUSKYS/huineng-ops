@@ -9,7 +9,7 @@ import { createInventory } from './inventory-page.js'
 import { createAuthorization } from './authorization-page.js'
 import { authorizedCustomers, authorizationPlanLabel, authorizationStatuses, authorizationTerms, quotaLabel } from './authorization-state.js'
 import { mountStatus } from './status.js'
-import { mountDesk, mountReleases, installFinder } from './desk.js'
+import { mountDesk, mountReleases, installFinder, siteGateways } from './desk.js'
 
 const roots = {
   sidebar: document.querySelector('#sidebar'),
@@ -387,11 +387,13 @@ function customerConnection(site) {
 }
 function customerGateway(site) {
   if (!site || site.status === 'down' || site.linkStatus !== 'online') return '网关待确认'
-  if (!site.gateway) return '未绑定网关'
-  return '网关' + (customerHealth[site.gateway.status] || '待确认')
+  const gateways = siteGateways(site)
+  if (!gateways.length) return '未绑定网关'
+  if (gateways.length > 1) return '网关正常 ' + gateways.filter(g => g.status === 'healthy').length + ' / ' + gateways.length
+  return '网关' + (customerHealth[gateways[0].status] || '待确认')
 }
 function customerGatewayFault(site) {
-  return site?.linkStatus === 'online' && site.status !== 'down' && ['down','degraded'].includes(site.gateway?.status)
+  return site?.linkStatus === 'online' && site.status !== 'down' && siteGateways(site).some(g => ['down','degraded'].includes(g.status))
 }
 function customerQuery(params) {
   const q = (params.get('q') || '').slice(0,100)
@@ -406,7 +408,7 @@ function customerRows({ q, status, scope }) {
     if (scope === 'local' && !port || scope === 'demo' && port) return []
     const report = port && customerReport(port)
     const fields = [item.name,item.id,item.city,item.owner,port,customerTypes[port],report?.tenantName,report?.projectId,
-      report?.name, report?.id, report?.gateway?.id, ...item.sites.flatMap(site => [site.name, site.id])]
+      report?.name, report?.id, ...siteGateways(report).flatMap(g => [g.id, g.name]), ...item.sites.flatMap(site => [site.name, site.id])]
     if (keyword && !fields.some(field => String(field ?? '').normalize('NFKC').toLowerCase().includes(keyword))) return []
     const waiting = store.tickets.filter(ticket => ticket.customerId === item.id && ticket.status === 'submitted').length
     const matches = {
@@ -468,17 +470,18 @@ function customers(params) {
 
 function customerSiteFacts(port) {
   const site = customerReport(port)
-  const mode = site?.gateway?.mode
+  const gateways = siteGateways(site)
+  const modes = [...new Set(gateways.map(g => g.mode === 'simulation' ? '网关仿真' : g.mode === 'ingest' ? '设备接入' : '—'))]
   const stamp = n => Number.isFinite(n) && n > 0 ? new Date(n).toLocaleString('zh-CN', { hour12:false }) : '—'
   const devices = site?.linkStatus === 'online' && site.status !== 'down' && Number.isInteger(site.onlineDevices) && Number.isInteger(site.devices)
     ? site.onlineDevices + ' / ' + site.devices : '—'
   const facts = [['站点服务',customerConnection(site)],['部署版本',escape(site?.release || '—')],
     ['最近联络',stamp(site?.lastContactAt)],['采集网关',escape(customerGateway(site))],
-    ['网关编号',escape(site?.gateway?.id || '—')],['采集模式',mode === 'simulation' ? '网关仿真' : mode === 'ingest' ? '设备接入' : '—'],
+    ['网关编号',escape(gateways.map(g => g.id).join('、') || '—')],['采集模式',modes.join('、') || '—'],
     ['在线设备',devices],['最近采样',stamp(site?.lastSampleAt)]]
   return '<dl class="facts">' + facts.map(([name,value]) => '<div><dt>' + name + '</dt><dd>' + value + '</dd></div>').join('') +
     '</dl>' + (site?.id ? '<div class="crm-foot">' + link(url('topology',{instance:site.id}),'在拓扑中定位','text-link','topology') +
-      (site.gateway ? link(url('gateway-points',{instance:site.id}),'网关与点表','text-link','network') : '') + '</div>' :
+      (gateways.length ? link(url('gateway-points',{instance:site.id}),'网关与点表','text-link','network') : '') + '</div>' :
     '<p class="crm-foot">' + (customerSnapshot === undefined && topology ? '正在读取中心快照…' : '未取得本机运行状态。') + '</p>')
 }
 

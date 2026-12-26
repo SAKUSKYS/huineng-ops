@@ -2,6 +2,27 @@ export const LOCAL_PARK_PRIMARY_SITE = 'LOCAL-PARK-01'
 export const LOCAL_PARK_SECONDARY_SITE = 'LOCAL-PARK-02'
 export const LOCAL_PARK_MAPPED_DEVICE = 'LOCAL-PARK-DEV-IN1'
 
+// Only replace the original, untouched solar archive. Live inventory stays separate.
+function upgradeSolarSeed(inventory) {
+  const customerId = 'HN-PV', siteId = 'PV-01', name = '东区屋顶光伏电站'
+  const projectId = 'HN-PV-PRJ-01', areaId = 'HN-PV-AREA-01'
+  const owned = key => inventory[key].filter(row => row.customerId === customerId)
+  const matches = (rows, seed) => rows?.length === 1 && Object.keys(rows[0]).length === Object.keys(seed).length &&
+    Object.entries(seed).every(([key, value]) => rows[0][key] === value)
+  const base = { customerId, siteId, areaId }
+  const gateway = { ...base, role: 'gateway', modelId: null, gatewayId: null }
+  if (!matches(owned('devices'), { ...gateway, id: 'HN-PV-GW-01', code: 'HN-PV-GW', name: name + '采集网关' }) ||
+      !matches(inventory.specialistSites[customerId], { id: siteId, name, status: 'online', projectId }) ||
+      !matches(owned('projects'), { id: projectId, customerId, name, description: '' }) ||
+      !matches(owned('areas'), { id: areaId, customerId, siteId, name: '屋顶光伏区' })) return
+  inventory.devices = inventory.devices.filter(row => row.customerId !== customerId)
+  for (const [gatewayId, code, zone, number] of [['pv-east', 'pv1', '东区', 1], ['pv-west', 'pv2', '西区', 2]]) {
+    inventory.devices.push(
+      { ...gateway, id: gatewayId, code: gatewayId, name: zone + '光伏采集网关' },
+      { ...base, id: code, code, name: zone + ' ' + number + ' 号逆变器', role: 'device', modelId: 'solar-inverter', gatewayId })
+  }
+}
+
 export function normalizeInventory({ inventory: saved, audit }, park, specialists) {
   const inventory = Object.fromEntries(Object.entries(defaultInventory(park)).map(([key, value]) =>
     [key, Array.isArray(saved?.[key]) ? saved[key] : value]))
@@ -38,6 +59,7 @@ export function normalizeInventory({ inventory: saved, audit }, park, specialist
     inventory.devices.push({ id: customerId + '-GW-01', customerId, siteId: primary.id, areaId,
       code: customerId + '-GW', name: primary.name + '采集网关', modelId: null, role: 'gateway', gatewayId: null })
   }
+  upgradeSolarSeed(inventory)
   return inventory
 }
 

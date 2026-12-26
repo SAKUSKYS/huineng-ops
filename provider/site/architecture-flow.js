@@ -53,12 +53,13 @@ export function renderFlow(snapshot, instance, websiteLink) {
     return mark(status, title ? `${title} ${state}` : state)
   }
   const webChecks = service => component(service, 'frontend', '页面') + component(service, 'api', '接口')
-  const gateway = snapshot.services.find(s => s.role === 'gateway' && s.customerId === instance.id)
-  const receipt = gateway?.delivery
-  const sendState = !receipt ? mark('unknown', '回执不可用')
+  const channels = snapshot.services.filter(s => s.role === 'gateway' && s.customerId === instance.id)
+  const gateway = channels.length > 0
+  const gatewayName = g => channels.length > 1 ? escape(g.name) : '采集网关'
+  const sendState = receipt => !receipt ? mark('unknown', '回执不可用')
     : receipt.connected ? mark('healthy', '已确认 ' + escape(receipt.delivered) + ' 帧')
       : mark('degraded', receipt.lastDeliveredAt ? '回执中断' : '等待回执')
-  const lastReceipt = !receipt ? mark('unknown', '不可用') : !receipt.lastDeliveredAt ? mark('unknown', '尚无回执')
+  const lastReceipt = receipt => !receipt ? mark('unknown', '不可用') : !receipt.lastDeliveredAt ? mark('unknown', '尚无回执')
     : mark(receipt.connected ? 'healthy' : 'degraded', clock(receipt.lastDeliveredAt))
   const access = instance.inventory?.access
   const directory = access === 'demo' ? mark('healthy', '已读取')
@@ -81,9 +82,9 @@ export function renderFlow(snapshot, instance, websiteLink) {
         <span>${escape(instance.tenantName)} / ${escape(instance.name)} · ${escape(instance.id)}</span>
         <small>${sampling}</small>
       </div>
-      ${gateway ? lane('采集网关', gateway, gateway.mode === 'ingest' ? '设备接入' : '仿真数据源', '采样', health(gateway), [
-        [receipt ? '每 ' + escape(receipt.intervalMs / 1000) + ' 秒上报' : '主动上报', 'server', '客户服务', sendState],
-      ]) : ''}
+      ${channels.map(g => lane('采集网关', g, g.mode === 'ingest' ? '设备接入' : '仿真数据源', '采样', health(g), [
+        [g.delivery ? '每 ' + escape(g.delivery.intervalMs / 1000) + ' 秒上报' : '主动上报', 'server', '客户服务', sendState(g.delivery)],
+      ])).join('')}
       ${lane('客户服务', instance, '客户页面', '业务请求', webChecks(instance), [
         ['业务读写', 'database', '客户业务库', component(instance, 'database')],
         gateway ? ['查询实收', 'collector', '测点与告警', component(instance, 'collector')]
@@ -91,14 +92,14 @@ export function renderFlow(snapshot, instance, websiteLink) {
       ])}
       ${lane('服务方', provider, '主平台页面', '查看架构', webChecks(provider), [
         ['只读目录', 'server', '客户服务', directory],
-        ...(gateway ? [['查询回执', 'collector', '采集网关', lastReceipt]] : []),
+        ...channels.map(g => ['查询回执', 'collector', gatewayName(g), lastReceipt(g.delivery)]),
         ['状态查询', 'monitor', '监测进程', available ? mark('healthy', '已读取') : mark('down', '读取失败')],
       ])}
       ${website ? lane('官网服务', website, '访客浏览器', '请求页面', health(website) + (websiteLink?.(website) || ''), [
         ['读取静态文件', 'page', '页面与资源', component(website, 'frontend')],
       ]) : ''}
       ${lane('独立监测', monitor, '监测页面', '查看状态', component(monitor, 'api', '接口'), [
-        ...(gateway ? [['健康检查', 'server', '采集网关', health(gateway)]] : []),
+        ...channels.map(g => ['健康检查', 'server', gatewayName(g), health(g)]),
         ['健康检查', 'server', '客户服务', health(instance)],
         ['健康检查', 'server', '服务方主平台', health(provider)],
         ...(website ? [['健康检查', 'server', '官网服务', health(website)]] : []),
@@ -111,7 +112,7 @@ export function renderFlow(snapshot, instance, websiteLink) {
         <div role="columnheader">独立进程</div><div role="columnheader">最近健康检查</div>
         <div role="columnheader">停机影响</div><div role="columnheader">仍可独立运行</div>
       </div>
-      ${gateway ? impact('采集网关', gateway, '实时读数停止，8 秒未收到上报后标记断联', '客户历史数据、主平台与独立监测') : ''}
+      ${channels.map(g => impact(gatewayName(g), g, '本通道实时读数停止，8 秒未收到上报后标记断联', '其他通道、客户历史数据与独立监测')).join('')}
       ${impact('客户服务', instance, gateway ? '本实例接收、业务和目录中断' : '本实例业务、采集和目录中断', '主平台、监测与其他客户实例')}
       ${impact('服务方主平台', provider, '主平台页面和目录汇总中断', '客户业务、采集与独立监测页')}
       ${website ? impact('官网服务', website, '官网页面与本机演示入口不可用', '客户站直连、采集、主平台与监测') : ''}

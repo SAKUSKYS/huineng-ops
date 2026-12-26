@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
 
 const site = fileURLToPath(new URL('../site/', import.meta.url))
-const output = fileURLToPath(new URL('../../.qa/topology/', import.meta.url))
+const output = process.env.HUINENG_TOPOLOGY_OUTPUT || fileURLToPath(new URL('../../.qa/topology/', import.meta.url))
 await mkdir(output, { recursive:true })
 const origin = 'http://127.0.0.1:18732'
 const now = Date.now()
@@ -80,6 +80,27 @@ try {
     await Promise.all([page.waitForResponse('**/api/topology'), $('.tp-refresh').click()])
     await $('.tp-refresh:not([aria-disabled])').waitFor()
   }
+  const room = snapshot.sites[1]
+  room.gateways = [room.gateway, { ...room.gateway, id:'room-west', name:'西区采集网关', status:'down' }]
+  await reload()
+  assert.equal(await $('.tp-legend small').innerText(), '2 个项目 · 3 个网关')
+  assert.equal(await $('.tp-send').count(), 3)
+  await $('[data-node="gateway:room:room-west"]').click()
+  assert.match(await $('.tp-details').innerText(), /room-west/)
+  assert.doesNotMatch(await $('.tp-details').innerText(), /room-gateway/)
+  await $('.tp-filters input').fill('room-west')
+  await $('.tp-state').selectOption('gateway')
+  assert.equal(await $('.tp-pair').count(), 1)
+  assert.equal(await $('.tp-pair [data-type="gateway"]').count(), 2)
+  await shot('two-gateways')
+  await navigate('desk')
+  await $('[data-desk-time]').filter({hasText:'更新于'}).waitFor()
+  assert.match(await $('[data-metric="gateways"]').textContent(), /2\s*\/\s*3/)
+  assert.match(await $('[data-desk-sites]').innerText(), /1 \/ 2 正常/)
+  assert.match(await $('[data-desk-tasks]').innerText(), /西区采集网关/)
+  delete room.gateways
+  await navigate('topology')
+  await $('.tp-stage .tp-node').first().waitFor()
   for (const [id, name, port, gateway] of [['solar','东区屋顶光伏电站',18751,'光伏采集网关'],
       ['storage','园区储能电站',18761,'储能采集网关']]) {
     const item = station(id, name, 'online', port)
@@ -105,7 +126,7 @@ try {
   await $('#content h1').filter({hasText:'站点版本'}).waitFor()
   await $('[data-release-list] h2').filter({hasText:'东区屋顶光伏电站'}).waitFor()
   assert.equal(await $('[data-release-list] article').count(),1)
-  assert.equal(await $('[data-release-list] a[target="_blank"]').getAttribute('href'),'http://127.0.0.1:18751/')
+  assert.equal(await $('[data-release-list]').getByRole('link',{name:'进入客户平台'}).getAttribute('href'),'http://127.0.0.1:18751/')
   await page.goBack()
   await $('[data-node="site:solar"][aria-pressed="true"]').waitFor()
   await $('.tp-details .customer-tools').getByRole('link',{ name:'平台授权' }).click()

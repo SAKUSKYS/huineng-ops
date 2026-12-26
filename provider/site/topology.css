@@ -51,6 +51,7 @@
   min-height:336px;
 }
 .tp-rows { display:grid; min-width:0; gap:24px; }
+.tp-gateways { display:grid; min-width:0; gap:8px; }
 .tp-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:center; gap:clamp(32px,5cqw,88px); }
 .tp-node {
   display:grid;

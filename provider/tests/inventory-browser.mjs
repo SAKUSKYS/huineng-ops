@@ -203,7 +203,9 @@ try {
   assert.equal(await client.evaluate(() => window.snapshots.length), 0)
   const html = (await readFile(new URL('index.html', site), 'utf8')).replace('<!-- service-status -->',
     '<meta name="service-status" content="enabled" data-architecture="enabled">')
-  const services = JSON.parse(await readFile(new URL('../../deploy/local.json', import.meta.url), 'utf8')).services
+  const deployment = JSON.parse(await readFile(new URL('../../deploy/local.json', import.meta.url), 'utf8')).services
+  // Exercise the legacy single-gateway response before restoring the second channel.
+  const services = deployment.filter(service => service.id !== 'pv-west')
   for (const station of services.filter(service => service.role === 'customer')) {
     const device = { id: station.id, name: station.name, online: true, points: [
       { id: station.id + '.p', name: '有功功率', unit: 'kW', quality: 'good', value: 1, sampledAt: Date.now() },
@@ -236,6 +238,11 @@ try {
   assert.equal(await provider.locator('[data-inventory-form]').count(), 0)
   await link(provider, '查看该客户的全部项目').click()
   await sites.getByText('PV-01', { exact: true }).waitFor()
+  for (const [code, zone, number] of [['pv1', '东区', 1], ['pv2', '西区', 2]]) {
+    const row = provider.locator('[data-inventory-device="' + code + '"]')
+    await row.getByText(zone + ' ' + number + ' 号逆变器', { exact: true }).waitFor()
+    await row.getByText(zone + '光伏采集网关', { exact: true }).waitFor()
+  }
   await checkLayout(provider, 'solar inventory')
   const live = provider.locator('[data-live-inventory]')
   const readings = live.getByRole('region', { name: '实时测点' })
@@ -256,6 +263,28 @@ try {
   await button(live, '刷新').click()
   await live.getByText(/未能唯一匹配/).waitFor()
   assert.equal(await readings.count(), 0)
+  const firstGateway = services.find(g => g.role === 'gateway' && g.customerId === solar.id)
+  const second = deployment.find(service => service.id === 'pv-west') ??
+    { ...firstGateway, id:'pv-west', name:'西区光伏采集网关' }
+  services.push(second)
+  pv.gatewayId = firstGateway.id
+  solar.inventory.sites[0].devices.push({ id:'pv2', name:'西区 2 号逆变器', online:true, gatewayId:second.id,
+    points:[{id:'pv2.p', name:'有功功率', unit:'kW', quality:'good', value:12, sampledAt:Date.now()}] })
+  await provider.goto(runtime + 'inventory?instance=solar')
+  await live.getByText(/2 个网关 · 2 \/ 2 台在线/).waitFor()
+  await label(live, '搜索实时设备').fill('west')
+  await readings.getByText('pv2.p', {exact:true}).waitFor()
+  assert.equal(await live.locator('[data-live-index]').count(),1)
+  assert.equal(await provider.locator('[data-inventory-form]').count(),0)
+  await checkLayout(provider, 'multi-gateway inventory')
+  solar.inventory.access = 'restricted'
+  await button(live, '刷新').click()
+  await live.getByText(/未开放实时设备/).waitFor()
+  assert.equal(await readings.count(),0)
+  solar.inventory.access = 'demo'
+  services.pop()
+  solar.inventory.sites[0].devices.pop()
+  delete pv.gatewayId
   services.pop()
   await provider.goto(runtime + 'inventory?customer=LOCAL-PARK')
   await live.getByText('二号进线', { exact: true }).click()

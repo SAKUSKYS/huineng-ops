@@ -21,6 +21,11 @@ const action = (url, label) => '<a href="' + esc(url) + '">' + esc(label) + '</a
 const byInstance = (page, site) => '#/' + page + '?instance=' + enc(site.id)
 const byCustomer = (page, id) => '#/' + page + '?customer=' + enc(id)
 
+// Remote v1 heartbeats and older local snapshots carry a single gateway.
+export const siteGateways = site => Array.isArray(site?.gateways) ? site.gateways : site?.gateway ? [site.gateway] : []
+export const gatewayState = (site, gateway) => site.connection !== 'local' && ['offline','pending'].includes(site.linkStatus)
+  ? 'unknown' : gateway.status || 'unknown'
+
 const localPort = site => Number.isInteger(site.port) && site.port > 0 && site.port <= 65535
 const external = (port,path,label,icon) => '<a target="_blank" rel="noopener noreferrer" href="http://127.0.0.1:' +
   port + '/' + path + '">' + esc(label) + icon('arrowUp',14) + '</a>'
@@ -132,14 +137,22 @@ export function mountDesk(root, { state, icon, customerStation, localSites }) {
       const customer = mapped && customers.get(mapped.id)
       const info = customer ? '#/customer?id=' + enc(customer.id) : byInstance('topology',site)
       const service = site.linkStatus === 'online' ? (site.status === 'healthy' ? 'online' : site.status) : site.linkStatus
-      const gateway = site.gateway && (site.connection !== 'local' && ['offline','pending'].includes(site.linkStatus) ? 'unknown' : site.gateway.status || 'unknown')
+      const group = siteGateways(site)
+      const states = group.map(g => gatewayState(site, g))
+      const healthy = states.filter(value => value === 'healthy').length
+      const gateway = states.length < 2 ? (states.length ? status(states[0]) : '—') :
+        '<span class="chip ' + (healthy === states.length ? 'good' : healthy ? 'amber' : 'red') +
+        '"><i></i>' + healthy + ' / ' + states.length + ' 正常</span>'
       if (service === 'online') online++
-      if (gateway) gateways++
-      if (gateway === 'healthy') ok++
-      const fault = service !== 'online' || (gateway && gateway !== 'healthy')
-      if (fault) notices.push({title:site.name, note:service !== 'online' ? '平台连接或服务异常' : '采集网关异常',
+      gateways += states.length
+      ok += healthy
+      const fault = service !== 'online' || healthy < states.length
+      const affected = group.filter((g,i) => states[i] !== 'healthy').map(g => g.name || g.id)
+      if (fault) notices.push({title:site.name, note:site.linkStatus === 'online' && affected.length ?
+        '采集网关异常 · ' + affected.join('、') : '平台连接或服务异常',
         path:byInstance('topology',site), text:'排查', urgent:true})
-      const hasData = service === 'online' && Number.isInteger(site.onlineDevices) && Number.isInteger(site.devices)
+      const hasData = site.linkStatus === 'online' && ['online','degraded'].includes(service) &&
+        Number.isInteger(site.onlineDevices) && Number.isInteger(site.devices)
       if (hasData) {
         reports++
         devices += site.devices
@@ -152,14 +165,14 @@ export function mountDesk(root, { state, icon, customerStation, localSites }) {
       const access = direct ? external(site.port,'','进入客户平台',icon) +
         (customer ? external(site.port,'#/display','值守屏',icon) : action(info,'运行详情')) : action(info,'查看拓扑')
       const sample = hasData ? stamp(site.lastSampleAt) : '—'
-      const mode = site.gateway?.mode === 'simulation' ? '仿真' : site.gateway?.mode === 'ingest' ? '设备接入' : ''
+      const mode = [...new Set(group.map(g => g.mode === 'simulation' ? '仿真' : g.mode === 'ingest' ? '设备接入' : ''))].join('、')
       const version = site.release ? 'v' + site.release : '—'
       const range = hasData && site.devices > 0 ? '<span class="device-track"><i style="width:' +
         Math.min(100,Math.max(0,100*site.onlineDevices/site.devices)) + '%"></i></span>' : ''
       return '<tr><td><a class="desk-name" href="' + info + '">' + esc(site.name) + '</a><small>' +
         esc(site.connection === 'local' ? (customer?.id || site.id) : '远程 · 只读') + (mode ? ' · ' + mode : '') + '</small></td>' +
         '<td data-label="运行版本">' + (customer ? action(byCustomer('releases',customer.id),version) : esc(version)) + '</td>' +
-        '<td data-label="平台">' + status(service) + '</td><td data-label="网关">' + (gateway ? status(gateway) : '—') + '</td>' +
+        '<td data-label="平台">' + status(service) + '</td><td data-label="网关">' + gateway + '</td>' +
         '<td data-label="在线设备">' + (customer ? action(byCustomer('inventory',customer.id),devicesText) : devicesText) +
         range + '</td><td data-label="最近联络">' + stamp(site.lastContactAt) + '</td><td data-label="最近采样">' + sample +
         '</td><td><div class="desk-row-links">' + access + '</div></td></tr>'

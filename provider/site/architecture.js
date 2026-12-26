@@ -93,8 +93,12 @@ function groupServices(services) {
 }
 
 function delivery(snapshot, instance) {
-  const gateway = instance && snapshot.services.find(s => s.role === 'gateway' && s.customerId === instance.id)
-  if (!gateway) return ''
+  if (!instance) return ''
+  const channels = snapshot.services.filter(s => s.role === 'gateway' && s.customerId === instance.id)
+  return channels.map(gateway => deliveryChannel(instance, gateway, channels.length > 1)).join('')
+}
+
+function deliveryChannel(instance, gateway, multiple) {
   const info = gateway.delivery
   const state = !info ? 'unknown' : info.connected ? 'healthy' : 'degraded'
   const labels = { healthy: '上报正常', degraded: info?.lastDeliveredAt ? '回执中断' : '等待回执', unknown: '回执不可用' }
@@ -104,7 +108,7 @@ function delivery(snapshot, instance) {
     <span>${gateway.mode === 'ingest' ? '设备接入' : '网关仿真'}${info ? ' · 每 ' + escape(info.intervalMs / 1000) + ' 秒' : ''}</span>
     ${info ? `<span>本次运行确认 ${escape(info.delivered)} / ${escape(info.attempts)} 帧</span>
     <span>失败 ${escape(info.failures)} 次</span><span>最近回执 ${clock(info.lastDeliveredAt)}</span>` : ''}
-    <a class="text-link" href="#/gateway-points?${new URLSearchParams({ instance: instance.id })}">网关与点表${icon('arrow')}</a>
+    <a class="text-link" href="#/gateway-points?${new URLSearchParams({ instance: instance.id, ...(multiple ? { gateway: gateway.id } : {}) })}">网关与点表${icon('arrow')}</a>
     ${statusLink(gateway.id)}
   </div>`
 }

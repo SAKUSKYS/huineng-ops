@@ -77,23 +77,40 @@ def configuration(port=None, provider_port=18732, customer_port=18731, config=No
         if sum(t.role == role for t in targets) > 1:
             raise ValueError(f"同一部署只能有一个 {role} 服务")
     customers = {t.id: t for t in targets if t.role == "customer"}
-    bound = set()
+    bound = {}
+    project_by_id = {item["id"]: item["projectId"] for item in services
+                     if item["role"] == "customer" and item.get("projectId")}
+    for item in services:
+        if "enterpriseAccess" not in item:
+            continue
+        grant = item["enterpriseAccess"]
+        if (not isinstance(grant, dict) or set(grant) != {"instance", "project", "scopes"}
+                or not isinstance(grant["instance"], str) or not isinstance(grant["project"], str)
+                or item["id"] not in project_by_id or item["id"] == grant["instance"]
+                or project_by_id.get(grant["instance"]) != grant["project"]
+                or customers[grant["instance"]].tenant_id != item.get("tenantId")
+                or not isinstance(grant["scopes"], list) or not grant["scopes"]
+                or any(s not in ("summary", "notifications") for s in grant["scopes"])
+                or len(set(grant["scopes"])) != len(grant["scopes"])):
+            raise ValueError("企业站授权须绑定同一租户的指定实例、项目与操作范围")
     for item in services:
         if item["role"] != "gateway":
             continue
         owner = validate_instance_id(item.get("customerId"))
         mode = item.get("mode", "simulation")
-        if owner not in customers or owner in bound or mode not in ("simulation", "ingest"):
-            raise ValueError("网关须绑定唯一的客户实例，模式为 simulation 或 ingest")
+        if owner not in customers or mode not in ("simulation", "ingest"):
+            raise ValueError("网关须绑定有效的客户实例，模式为 simulation 或 ingest")
+        if owner in bound and (owner not in project_by_id or bound[owner] != mode or mode != "simulation"):
+            raise ValueError("多网关须由独立项目清单绑定，当前仅支持仿真模式")
         customer = customers[owner]
         if item.get("tenantId", customer.tenant_id) != customer.tenant_id:
             raise ValueError("网关与客户实例的租户不一致")
-        bound.add(owner)
+        bound[owner] = mode
         targets.append(Target("gateway", validate_instance_id(item.get("id")), label(item.get("name")),
                               item.get("port"), customer.tenant_id, customer.tenant_name, owner, mode))
     if deployment_mode == "standalone":
-        if len(targets) != 2 or {s.role for s in targets} != {"customer", "gateway"}:
-            raise ValueError("standalone 只能包含一个客户实例和一个绑定的网关")
+        if len(customers) != 1 or {s.role for s in targets} != {"customer", "gateway"}:
+            raise ValueError("standalone 需要一个客户实例和至少一个绑定网关")
         if port is not None or "monitorPort" in config or "monitorDb" in config:
             raise ValueError("standalone 不使用监测端口或监测库")
     else:

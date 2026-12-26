@@ -36,9 +36,12 @@ function validatePoint(row, { displayName, scale, lower, upper }) {
   return { siteId, deviceId, pointId, displayName: displayName.trim(), scale, lower, upper }
 }
 
-function binding(services, station) {
-  const gateway = services.find(g => g.role === 'gateway' && g.customerId === station.id)
-  const sites = station.inventory?.access === 'demo' ? station.inventory.sites : []
+function binding(services, station, channel) {
+  const gateways = services.filter(g => g.role === 'gateway' && g.customerId === station.id)
+  const gateway = channel ? gateways.find(g => g.id === channel) : gateways[0]
+  const catalogSites = station.inventory?.access === 'demo' ? station.inventory.sites : []
+  const sites = catalogSites.map(site => ({ ...site, devices: site.devices.filter(device =>
+    device.gatewayId ? device.gatewayId === gateway?.id : gateways.length <= 1) }))
   const rows = sites.flatMap(site => site.devices.flatMap(device => device.points.map(point => ({
     site, device, point, siteId: site.id, deviceId: device.id, pointId: point.id, state: point.id.endsWith('.s'),
   }))))
@@ -49,7 +52,7 @@ function binding(services, station) {
   const blocked = station.inventory?.access === 'restricted' ? '该客户未开放采集明细，已停用草稿和导出。'
     : station.inventory?.access !== 'demo' ? '暂时无法读取采集目录，请检查客户服务。'
       : !rows.length ? '当前站点尚未返回测点。' : !gateway ? '该实例未绑定网关，仅可查看测点。' : ''
-  return { station, gateway, ids, sites, rows, key, catalog, blocked }
+  return { station, gateway, gateways, ids, sites, rows, key, catalog, blocked }
 }
 
 function readDraft(context) {
@@ -98,7 +101,8 @@ function suggestion(p) {
 
 export function mountGatewayPoints(root, instance, announce) {
   const params = new URLSearchParams(location.hash.split('?')[1])
-  const duplicate = ['customer', 'instance'].some(key => params.getAll(key).length > 1)
+  const duplicate = ['customer', 'instance', 'gateway'].some(key => params.getAll(key).length > 1)
+  let channel = params.get('gateway')
   let customer = params.get('customer')
   let scope
   function setScope(id) {
@@ -112,6 +116,7 @@ export function mountGatewayPoints(root, instance, announce) {
   let context, draft, timer, loading = false
   root.innerHTML = `<section class="gp">
     <header><h1>网关与点表</h1><select data-native-select aria-label="客户实例" id="gp-customer"></select>
+      <select data-native-select aria-label="采集网关" id="gp-channel" hidden></select>
       <small role="status">正在读取部署清单…</small><button class="button subtle" id="gp-refresh">刷新</button></header>
     <div id="gp-owner"></div><div id="gp-summary"></div><div class="gp-list" hidden>
       <div class="gp-filters">
@@ -128,6 +133,7 @@ export function mountGatewayPoints(root, instance, announce) {
     <dialog aria-labelledby="gp-title"><form novalidate></form></dialog>
   </section>`
   const picker = $('#gp-customer'), site = $('#gp-site'), device = $('#gp-device')
+  const gatewayPicker = $('#gp-channel')
   const search = $('#gp-query'), only = $('#gp-only'), dialog = $('.gp dialog'), form = $('.gp form')
   const editable = () => !context.blocked && !draft.issue
 
@@ -292,7 +298,12 @@ export function mountGatewayPoints(root, instance, announce) {
       instance = station.id
       customer = customerId(station)
       setScope(customer)
-      const next = binding(snapshot.services, station)
+      const next = binding(snapshot.services, station, channel)
+      channel = next.gateway?.id || channel
+      gatewayPicker.hidden = next.gateways.length < 2 && (!channel || !!next.gateway)
+      gatewayPicker.replaceChildren(...next.gateways.map(g => new Option(g.name + ' · ' + g.id, g.id)))
+      gatewayPicker.value = channel || ''
+      if (channel && !next.gateway) throw Error('所选网关未绑定当前实例。', { cause: 'selection' })
       const changed = next.key !== context?.key || next.catalog !== context?.catalog || next.blocked !== context?.blocked
       if (changed) {
         dialog.close()
@@ -330,6 +341,11 @@ export function mountGatewayPoints(root, instance, announce) {
   }
   picker.onchange = () => {
     if (picker.value) location.hash = '#/gateway-points?' + new URLSearchParams({ instance: picker.value })
+  }
+  gatewayPicker.onchange = () => {
+    if (gatewayPicker.value && picker.value) {
+      location.hash = '#/gateway-points?' + new URLSearchParams({ instance: picker.value, gateway: gatewayPicker.value })
+    }
   }
   site.onchange = () => {
     if (!context) return

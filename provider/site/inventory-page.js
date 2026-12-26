@@ -1,5 +1,5 @@
 import { LOCAL_PARK_PRIMARY_SITE } from './inventory-defaults.js'
-import { instancePoints, inventoryFor, loadCatalogue, nodeNames, pointCsv, roleNames, saveInventory, searchKey } from './inventory-state.js'
+import { instancePoints, inventoryFor, liveInventoryFor, loadCatalogue, nodeNames, pointCsv, roleNames, saveInventory, searchKey } from './inventory-state.js'
 import { isLocalCustomer, ticketCustomers } from './state.js'
 
 const escapes = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
@@ -279,9 +279,10 @@ function modelDetails(model, pointQuery, catalogue) {
 
 const timeLabel = value => value ? new Date(value).toLocaleTimeString('zh-CN', { hour12: false }) : '—'
 
-function readings({ site, device }) {
+function readings({ site, device, gateway }) {
   const points = device.points
-  const title = head(device.name, site.name + ' · ' + device.id + ' · ' + points.length + ' 个测点')
+  const channel = gateway ? ' · ' + [gateway.name, gateway.id].filter(Boolean).join(' / ') : ''
+  const title = head(device.name, site.name + ' · ' + device.id + channel + ' · ' + points.length + ' 个测点')
   if (!points.length) return title + empty('该设备暂无测点。')
   return title + '<div class="table-scroll" role="region" aria-label="实时测点" tabindex="0"><table>' +
     '<thead><tr><th>测点 / 编号</th><th>当前值</th><th>质量</th><th>采样时间</th></tr></thead><tbody>' +
@@ -295,6 +296,15 @@ function readings({ site, device }) {
     }).join('') + '</tbody></table></div>'
 }
 
+function livePanel(customerId, instance = '') {
+  return '<section data-live-inventory="' + text(customerId) + '" data-instance="' + text(instance) + '">' +
+    '<div class="panel inventory-live-summary"><span role="status">正在读取实时设备…</span>' +
+    '<button class="button subtle" type="button">刷新</button></div><div class="inventory-grid" hidden>' +
+    '<aside class="panel"><div class="inventory-filterbar">' + search('搜索实时设备', 'inventory-live-search', '', '站点、网关、设备或编号') +
+    '</div><ul class="inventory-live-list" aria-label="实时设备列表"></ul></aside>' +
+    '<section class="panel inventory-readings"></section></div></section>'
+}
+
 function mountLiveInventory(panel) {
   const customerId = panel.dataset.liveInventory
   const lifecycle = new AbortController()
@@ -305,7 +315,8 @@ function mountLiveInventory(panel) {
   const searchField = find('input')
   const list = find('.inventory-live-list')
   const details = find('.inventory-readings')
-  let timer, instance, selectedKey
+  let timer, selectedKey
+  let instance = panel.dataset.instance
   let devices = []
 
   function draw() {
@@ -313,11 +324,11 @@ function mountLiveInventory(panel) {
     const visible = devices.filter(entry => entry.keywords.includes(query))
     const selected = visible.find(entry => entry.key === selectedKey) ?? visible[0]
     selectedKey = selected?.key
-    const rows = visible.map(({ device, site, key, index }) =>
+    const rows = visible.map(({ device, site, gateway, key, index }) =>
       '<li><button type="button" data-live-index="' + index + '" aria-pressed="' + (selectedKey === key) + '">' +
       '<strong>' + text(device.name) + '</strong><span class="' + (device.online ? 'text-good' : 'text-amber') + '">' +
       (device.online ? '在线' : '离线') + '</span><small>' + text(site.name) + ' · ' + text(device.id) + ' · ' +
-      device.points.length + ' 点</small></button></li>').join('')
+      (gateway ? text(gateway.id) + ' · ' : '') + device.points.length + ' 点</small></button></li>').join('')
     const focused = list.contains(document.activeElement)
     const scroll = list.scrollTop
     list.innerHTML = rows
@@ -352,21 +363,18 @@ function mountLiveInventory(panel) {
       if (!response.ok) throw Error()
       const { services, generatedAt } = await response.json()
       if (signal.aborted || !panel.isConnected) return
-      const matches = services.filter(service => service.role === 'customer' && service.tenantId === customerId)
-      if (matches.length !== 1 || (instance && instance !== matches[0].id)) {
-        return clear('未能唯一匹配当前客户实例，请在网关与点表中核对部署。')
-      }
-      const [station] = matches
+      const current = liveInventoryFor(services, { customerId, instance })
+      if (!current) return clear('未能唯一匹配当前客户实例，请在网关与点表中核对部署。')
+      if (current.access === 'restricted') return clear('该客户未开放实时设备和测点明细。')
+      if (current.access !== 'demo') return clear('暂时无法读取客户采集目录，请稍后刷新。')
+      const { station, gateways } = current
       instance = station.id
       const { inventory } = station
-      if (inventory?.access === 'restricted') return clear('该客户未开放实时设备和测点明细。')
-      if (inventory?.access !== 'demo') return clear('暂时无法读取客户采集目录，请稍后刷新。')
-      devices = inventory.sites.flatMap(site => site.devices.map(device => ({ site, device })))
-        .map(({ site, device }, index) => ({ site, device, index, key: JSON.stringify([site.id, device.id]),
-          keywords: searchKey([site.name, site.id, device.name, device.id].join(' ')) }))
+      devices = current.devices
       if (!devices.length) return clear('当前实例尚未上报设备。')
-      const gateway = services.find(service => service.role === 'gateway' && service.customerId === station.id)
-      const source = gateway?.mode === 'simulation' ? '网关仿真' : gateway?.mode === 'ingest' ? '设备接入' : '客户上报'
+      const modes = [...new Set(gateways.map(g => g.mode === 'simulation' ? '网关仿真' : '设备接入'))]
+      const source = (customerId ? '' : station.name + ' · ') + (modes.join('、') || '客户上报') +
+        (gateways.length > 1 ? ' · ' + gateways.length + ' 个网关' : '')
       const points = devices.reduce((sum, row) => sum + row.device.points.length, 0)
       summary.textContent = source + ' · ' + devices.filter(row => row.device.online).length + ' / ' + devices.length +
         ' 台在线 · ' + points + ' 个测点 · ' + timeLabel(inventory.generatedAt || generatedAt) + ' 更新'
@@ -430,6 +438,14 @@ export function createInventory({ getState, go, onCatalogue, notice }) {
         '</div></aside><div data-product-detail>' + modelDetails(view.model, view.pointQuery, catalogue) + '</div></div>'
     }
 
+    if (params.has('instance')) {
+      const instance = params.get('instance')
+      if (!document.querySelector('meta[name="service-status"][data-architecture="enabled"]') ||
+          params.size !== 1 || !/^[a-zA-Z0-9_-]{1,64}$/.test(instance)) return empty('部署实例参数无效。')
+      return heading('实时设备', '只读查看部署实例 ' + text(instance) + ' 的设备与测点，每 15 秒刷新。') +
+        '<div class="panel inventory-filterbar">' + action('返回实时拓扑', 'topology', { instance }) +
+        action('查看网关与点表', 'gateway-points', { instance }) + '</div>' + livePanel('', instance)
+    }
     const state = getState()
     view = locationView(state, params)
     const customers = ticketCustomers(state).map(customer => ({ id: customer.id, name: customer.name + ' · ' + customer.id }))
@@ -450,12 +466,7 @@ export function createInventory({ getState, go, onCatalogue, notice }) {
         ' 个站点 · ' + view.devices.length + ' 份设备档案</span>' : '') +
       (managed ? action('查看网关与点表', 'gateway-points', { customer: id }) : '') + '</div>'
     if (!id) return header + empty(params.has('customer') ? '客户编号无效，请重新选择客户平台。' : '选择客户平台后，可查看项目与设备档案。')
-    if (live) return header + '<section data-live-inventory="' + text(id) + '">' +
-      '<div class="panel inventory-live-summary"><span role="status">正在读取实时设备…</span>' +
-      '<button class="button subtle" type="button">刷新</button></div><div class="inventory-grid" hidden>' +
-      '<aside class="panel"><div class="inventory-filterbar">' + search('搜索实时设备', 'inventory-live-search', '', '站点、设备或编号') +
-      '</div><ul class="inventory-live-list" aria-label="实时设备列表"></ul></aside>' +
-      '<section class="panel inventory-readings"></section></div></section>'
+    if (live) return header + livePanel(id)
     if (view.invalid) return header + '<div class="panel inventory-pad">' +
       empty('所选项目、站点、区域或设备与当前客户不匹配。') + action('查看该客户的全部项目', 'inventory', { customer: id, view: 'archive' }) + '</div>'
     if (!catalogue && !catalogueError) prepare()

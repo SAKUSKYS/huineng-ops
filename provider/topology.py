@@ -55,6 +55,15 @@ def read_local(customer, gateway, timeout):
     return probe(customer, gateway, timeout)
 
 
+def read_gateway(customer, gateway, timeout):
+    from site_link import gateway_report
+    try:
+        return gateway_report(customer.public(), gateway.public(), timeout)
+    except INVALID:
+        # A failed identity check on one endpoint must not invalidate its neighbours.
+        return dict(id=gateway.id, mode=gateway.mode, status="unknown")
+
+
 class Topology:
     """Cache loopback metadata once per minute, sharing work across all viewers.
 
@@ -70,14 +79,18 @@ class Topology:
         self.projects = dict(projects or {})
         self.hosts = [t for t in architecture.targets if t.role not in ("customer", "gateway")]
         self.customers = [t for t in architecture.targets if t.role == "customer"]
-        self.gateways = {t.customer_id: t for t in architecture.targets if t.role == "gateway"}
+        self.gateways = {}
+        for target in architecture.targets:
+            if target.role == "gateway":
+                self.gateways.setdefault(target.customer_id, []).append(target)
         self._lock = Lock()
         self._observed = {}
         self._local = {}
         self._next_check = self._next_contact = 0
 
     def _read_one(self, customer):
-        gateway = self.gateways.get(customer.id)
+        group = self.gateways.get(customer.id, ())
+        gateway = group[0] if len(group) == 1 else None
         try:
             report = read_local(dict(**customer.public(), projectId=self.projects.get(customer.id)),
                                 gateway.public() if gateway else None, self.arch.timeout)
@@ -89,8 +102,13 @@ class Topology:
         # Do not send a heartbeat or full inventory request for every tab/refresh.
         clock = time.monotonic()
         if self.customers and clock >= self._next_contact:
-            with ThreadPoolExecutor(max_workers=min(16, len(self.customers))) as pool:
+            with ThreadPoolExecutor(max_workers=min(16, len(self.arch.targets))) as pool:
+                # Poll the customer only once, irrespective of the number of gateways.
+                probes = {customer.id: [pool.submit(read_gateway, customer, g, self.arch.timeout) for g in group]
+                          for customer in self.customers if len(group := self.gateways.get(customer.id, ())) > 1}
                 for key, at, data in pool.map(self._read_one, self.customers):
+                    if key in probes:
+                        data = dict(data, gateways=[probe.result() for probe in probes[key]])
                     success = data.get("status") in ("healthy", "degraded")
                     previous = self._local.get(key, {})
                     self._local[key] = dict(checked=at, received=at if success else previous.get("received"),
@@ -124,19 +142,23 @@ class Topology:
                 data.update(sample.get("summary") or {})
             reached = current
             stored.update(received=received, reached=reached, state=state)
-        gateway = self.gateways.get(target.id)
-        view = None
-        if gateway:
-            view = gateway_view(data.get("gateway") or gateway.public())
+        reports = {g["id"]: g for g in data.get("gateways", ())}
+        if data.get("gateway"):
+            reports[data["gateway"]["id"]] = data["gateway"]
+        views = []
+        for gateway in self.gateways.get(target.id, ()):
+            view = gateway_view(reports.get(gateway.id) or gateway.public(), current=state != "unknown")
             view["name"] = gateway.name
             recent = self._observed.get(gateway.id) or {}
             if state != "unknown" and (checked_at(recent) or 0) >= stored["checked"]:
                 view["status"] = recent["status"]
+            views.append(view)
         return dict(id=target.id, name=target.name, tenantId=target.tenant_id, tenantName=target.tenant_name,
                     port=target.port, connection="local", projectId=self.projects.get(target.id) or data.get("projectId"),
                     release=data.get("release"), intervalSeconds=CONTACT, lastContactAt=received,
                     linkStatus="online" if reached else "offline", status=state, devices=data.get("devices"),
-                    onlineDevices=data.get("onlineDevices"), lastSampleAt=data.get("lastSampleAt"), gateway=view)
+                    onlineDevices=data.get("onlineDevices"), lastSampleAt=data.get("lastSampleAt"),
+                    gateway=views[0] if views else None, gateways=views)
 
     def snapshot(self):
         with self._lock:
