@@ -21,6 +21,19 @@ def checked_at(sample):
     return None
 
 
+def mobile_summary(data, now):
+    """Only show verified, aggregate mobile fields. Older installations omit them."""
+    info = data.get("mobile")
+    if not isinstance(info, dict):
+        return {}
+    try:
+        from site_link import validate_mobile
+        validate_mobile(info, now)
+    except (ImportError, ValueError):
+        return {}
+    return {"mobile": {key: info[key] for key in ("apiVersion", "configured", "lastSeenAt", "version")}}
+
+
 def remote_view(site, now):
     """Measure loss of contact on the centre clock. Never infer a field outage."""
     received = site["lastContactAt"]
@@ -40,7 +53,7 @@ def remote_view(site, now):
                 status=data.get("status", "unknown") if current else "unknown",
                 release=data.get("release"), devices=data.get("devices"),
                 onlineDevices=data.get("onlineDevices"), lastSampleAt=data.get("lastSampleAt"),
-                gateway=gateway_view(gateway, current))
+                gateway=gateway_view(gateway, current), **mobile_summary(data, now))
 
 
 def gateway_view(info, current=True):
@@ -158,7 +171,8 @@ class Topology:
                     release=data.get("release"), intervalSeconds=CONTACT, lastContactAt=received,
                     linkStatus="online" if reached else "offline", status=state, devices=data.get("devices"),
                     onlineDevices=data.get("onlineDevices"), lastSampleAt=data.get("lastSampleAt"),
-                    gateway=views[0] if views else None, gateways=views)
+                    gateway=views[0] if views else None, gateways=views,
+                    **mobile_summary(data, milliseconds()))
 
     def snapshot(self):
         with self._lock:

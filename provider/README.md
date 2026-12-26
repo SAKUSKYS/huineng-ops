@@ -2,6 +2,10 @@
 
 使用启动器时，[主平台首页](http://127.0.0.1:18732/)默认展示平台监测。点击「进入客户平台」或「值守屏」打开该站。点站名可查看网关、采样与运行版本，也可进入客户的设备台账、告警、工单和账号页。客户站独立校验登录状态和权限。[部署层级](http://127.0.0.1:18732/#/architecture)按企业、实例和站点逐级定位设备与测点。[服务依赖](http://127.0.0.1:18732/#/architecture?view=flow)显示各进程的请求方向、组件状态和停机影响。原有[服务总览](http://127.0.0.1:18732/#/overview)归入「更多工具」。各客户站首页由项目源码和项目清单决定。
 
+[移动端接入](http://127.0.0.1:18732/#/mobile)通过中心拓扑查看各项目的绑定地址配置状态、移动 API 版本、最近 App 访问时间及该次访问的客户端版本。项目联络时间对应中心收到状态的时间。联络中断时，页面将历史记录标为「状态过期」。本机项目可从「接入设置」打开对应项目平台，绑定地址和站点码由项目平台管理。
+
+远端项目默认沿用原心跳格式。先升级中心接收端，再按需在发送端站点配置中设置 `"includeMobile": true`。移动摘要仅包含上述四个字段。远端未上报时无法判断接入情况，服务平台不主动连接远端项目。
+
 主平台从启动器接收本次启动的部署清单，`GET /api/architecture` 并行汇总运行版本、只读目录和监测快照。部署层级列出全部客户站，点击站名切换实例，点击「进入客户站」打开对应站点。支持独立显示的站点还可点击「值守屏」直接打开本站看板，仍需通过本站的登录与授权检查。启用账号的客户实例只显示部署信息与健康状态。主平台单独使用 `python -m provider` 启动时没有部署清单，保留原有工作台和监测入口。
 
 每个客户进程通过本机只读接口 `GET /api/management/v1/manifest` 报告运行中的项目、发布版、前后端版本和管理接口版本。工作区未绑定发布版时显示「工作区」。旧站缺少接口、版本信息校验失败或实例失联时分别显示对应状态，采集目录与监测仍独立读取。[站点版本](http://127.0.0.1:18732/#/releases)只读展示当前运行的版本。
@@ -48,4 +52,6 @@ node --test provider/tests/state.test.mjs provider/tests/tickets.test.mjs provid
 node provider/tests/customer-service.mjs
 node provider/tests/authorization-browser.mjs
 node provider/tests/service-status-browser.mjs
+node provider/tests/mobile-browser.mjs
+python -B -m unittest discover -s provider/tests -p test_mobile_topology.py
 ```

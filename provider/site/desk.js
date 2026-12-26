@@ -32,7 +32,7 @@ const external = (port,path,label,icon) => '<a target="_blank" rel="noopener nor
 
 // Local custom deployments need no demo record. A partial match against a
 // reserved site can never supply a customer shortcut.
-function allowedSite(site, registry) {
+export function allowedSite(site, registry) {
   const reserved = registry.filter(s => s.id === site.tenantId || s.port === site.port || s.instance === site.id)
   return !reserved.length || (reserved.length === 1 && reserved[0].id === site.tenantId &&
     reserved[0].port === site.port && reserved[0].instance === site.id)
@@ -237,7 +237,7 @@ export function installFinder({ icon, nav, groups, url, route, scopedPages, loca
   const aliases = { releases:'运行 版本 前端 后端 部署',authorization:'套餐 模块 续期 配额',
     inventory:'站点 台账 区域', assistance:'申请 审批 协助', 'gateway-points':'点位 采集',
     tickets:'报修 受理 处理', records:'审计 变更 操作 日志', customers:'客户管理 站点管理',
-    topology:'监控 连线 断网', 'service-status':'健康 节点 服务运行', 'product-models':'产品库', sla:'时限 超时' }
+    mobile:'安卓 Android APP 平板 客户端 绑定 扫码', topology:'监控 连线 断网', 'service-status':'健康 节点 服务运行', 'product-models':'产品库', sla:'时限 超时' }
   let selected = 0
   function open(switching) {
     if (document.querySelector('dialog[open]')) return

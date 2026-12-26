@@ -23,6 +23,7 @@ const roots = {
 const icons = {
   api: '<path d="m7 7-5 5 5 5m10-10 5 5-5 5m-4-13-2 16"/>',
   archive: '<path d="M3 6h7l2 2h9v12H3zM3 6V4h7l2 2h8v2M10 13h4"/>',
+  mobile: '<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10 5h4m-3 14h2"/>',
   topology: '<circle cx="12" cy="12" r="3"/><circle cx="5" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M6.5 6.5 10 10m4 4 3.5 3.5m-11 0L10 14m4-4 3.5-3.5"/>',
   architecture: '<rect x="8" y="2" width="8" height="5" rx="1"/><path d="M12 7v4M5 16v-5h14v5M12 11v5"/><rect x="2" y="16" width="6" height="5" rx="1"/><rect x="10" y="16" width="4" height="5" rx="1"/><rect x="16" y="16" width="6" height="5" rx="1"/>',
   pulse: '<path d="M2 12h5l3-9 4 18 3-9h5"/>',
@@ -59,7 +60,7 @@ const topology = managed && monitoring.dataset.topology === 'enabled'
 const home = topology ? 'desk' : managed ? 'architecture' : 'overview'
 const runtimePages = [
   ...(monitoring ? [['notification-templates', '通知模板', 'bell']] : []),
-  ...(topology ? [['topology', '实时拓扑', 'topology']] : []),
+  ...(topology ? [['topology', '实时拓扑', 'topology'], ['mobile', '移动端', 'mobile']] : []),
   ...(managed ? [['architecture', '平台架构', 'architecture'],
     ['gateway-points', '网关与点表', 'network']] : []),
   ...(monitoring ? [['service-status', '服务状态', 'pulse'], ['api', 'API 调用', 'api']] : []),
@@ -87,7 +88,7 @@ const externalPages = [
     { name: '汇能智能档案', path: '/archives.html', context: '运行监测', image: 'archive', extra: '档案 归档', newTab: true },
 ].filter(Boolean)
 const groups = [
-  ['运行监测', [home, 'topology', 'service-status', 'releases', 'api']],
+  ['运行监测', [home, 'topology', 'mobile', 'service-status', 'releases', 'api']],
   ['客户服务', ['customers', 'tickets', 'authorization', 'notification-templates']],
   ['更多工具', ['gateway-points', 'inventory', 'records', 'sla', 'assistance', 'architecture', 'product-models', 'knowledge', 'overview'].filter(id => id !== home)],
 ]
@@ -230,7 +231,7 @@ function topbar(active, subpage) {
     drawerOpen + '" aria-controls="sidebar" data-action="menu">' + icon('menu') + '</button>' + title +
     '</div><div class="desk-head-actions"><span data-managed-customer></span>' +
     '<button class="desk-find" type="button" aria-label="搜索客户或功能" data-finder>' + icon('search',16) + '<span>搜索客户或功能</span><kbd>Ctrl K</kbd></button>' +
-    (active === 'desk' ? '<span class="ss-source">本机部署</span>' : isRuntime(active) ? '<span class="ss-source">' + (active === 'service-status' ? '本机服务监测' : active === 'topology' ? '中心快照' : '本机部署') + '</span>' :
+    (active === 'desk' ? '<span class="ss-source">本机部署</span>' : isRuntime(active) ? '<span class="ss-source">' + (active === 'service-status' ? '本机服务监测' : ['topology','mobile'].includes(active) ? '中心快照' : '本机部署') + '</span>' :
       '<div class="identity">' + snapshot + '<span class="demo-label"><i></i>本机部署</span></div>') + '</div>'
 }
 
@@ -894,11 +895,15 @@ function showArchitecture(params, active) {
   root.innerHTML = '<p class="runtime-loading" role="status">正在加载…</p>'
   // A missing architecture bundle should never disable the service status page.
   const bundle = active === 'api' ? import('./api-console.js')
+    : active === 'mobile' ? import('./mobile.js')
     : active === 'topology' ? import('./topology.js')
     : active === 'gateway-points' ? import('./gateway-points.js') : import('./architecture.js')
-  bundle.then(({ mountArchitecture, mountGatewayPoints, mountTopology, mountApiConsole }) => {
+  bundle.then(({ mountArchitecture, mountGatewayPoints, mountTopology, mountApiConsole, mountMobile }) => {
     if (disposed) return
     if (mountApiConsole) unmount = mountApiConsole(root, { scope: 'provider' })
+    else if (mountMobile) unmount = mountMobile(root, {
+      icon, escape, chip, localSites, customerAccess,
+    })
     else if (mountTopology) unmount = mountTopology(root, params.get('instance'), topologyCustomer, customerShortcuts)
     else if (mountGatewayPoints) unmount = mountGatewayPoints(root, params.get('instance'), announce)
     else unmount = mountArchitecture(root, {
