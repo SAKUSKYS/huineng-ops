@@ -144,8 +144,9 @@ class Handler(health.LocalHandler):
         if target == self.server.site / "index.html":
             architecture = ' data-architecture="enabled" data-topology="enabled"' if self.server.architecture is not None else ""
             archive = ' data-archives="enabled"' if self.server.has_archive() else ""
+            control = f' data-control-port="{self.server.control_port}"' if self.server.control_port else ""
             meta = (f'<meta name="service-status" content="enabled" '
-                    f'data-port="{self.server.monitor_port}"{architecture}{archive}>')
+                    f'data-port="{self.server.monitor_port}"{architecture}{archive}{control}>')
             body = body.replace(b"<!-- service-status -->", meta.encode("ascii"))
         mime = mimetypes.guess_type(target.name)[0] or "application/octet-stream"
         if target.suffix in {".js", ".mjs"}:
@@ -167,6 +168,10 @@ class ProviderServer(health.LocalServer):
         self.api_usage = ApiUsage({path: (method,) for path, method in ROUTES.items()})
         self.monitor_port = monitor_port
         self.architecture = architecture
+        # Only validated loopback deployment targets can supply the control link.
+        # Do not derive it from remote topology, monitoring payloads or demo data.
+        self.control_port = next((t.port for t in architecture.targets if t.role == "control"
+                                  and type(t.port) is int and 1 <= t.port <= 65535), None) if architecture else None
         self.topology = Topology(architecture, topology_config, topology_projects) if architecture else None
         self.site = Path(site).resolve()
         self.started = time.monotonic()

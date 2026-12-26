@@ -77,7 +77,13 @@ const demoPages = [
   ['records', '服务记录', 'record'],
 ]
 const nav = [...(topology ? [['desk', '平台监测', 'overview']] : []), ...runtimePages, ...demoPages]
-const archivePage = monitoring?.dataset.archives === 'enabled' && { name: '汇能智能档案', path: '/archives.html', context: '运行监测', extra: '档案 归档', newTab: true }
+const controlPort = Number(monitoring?.dataset.controlPort)
+const externalPages = [
+  managed && Number.isInteger(controlPort) && controlPort > 0 && controlPort <= 65535 &&
+    { name: '控制中心', path: 'http://127.0.0.1:' + controlPort + '/', context: '客户服务', image: 'arrowUp', newTab: true },
+  monitoring?.dataset.archives === 'enabled' &&
+    { name: '汇能智能档案', path: '/archives.html', context: '运行监测', image: 'archive', extra: '档案 归档', newTab: true },
+].filter(Boolean)
 const groups = [
   ['运行监测', [home, 'topology', 'service-status', 'releases', 'api']],
   ['客户服务', ['customers', 'tickets', 'authorization']],
@@ -185,9 +191,10 @@ function sidebar(active) {
       .map(([id,label,image]) => '<a data-page="' + id + '" href="' + url(id) + '" aria-label="' + label + '" title="' + label + '"' +
         (id === active ? ' aria-current="page"' : '') + '>' + icon(image,17) + '<span>' + label + '</span>' +
         (id === 'tickets' && waiting ? '<small class="nav-count" title="待受理">' + waiting + '</small>' : '') + '</a>').join('')
-    if (archivePage && name === archivePage.context) {
-      links += '<a href="' + archivePage.path + '" target="_blank" rel="noopener" aria-label="' + archivePage.name +
-        '" title="' + archivePage.name + '（新标签页）">' + icon('archive', 17) + '<span>' + archivePage.name + '</span></a>'
+    for (const page of externalPages) {
+      if (name !== page.context) continue
+      links += '<a href="' + page.path + '" target="_blank" rel="noopener" aria-label="' + page.name +
+        '" title="' + page.name + '（新标签页）">' + icon(page.image, 17) + '<span>' + page.name + '</span></a>'
     }
     if (!links) return ''
     return name === '更多工具'
@@ -309,7 +316,7 @@ function selectedCustomer(page, params) {
 }
 window.addEventListener('provider-scope', event => customerShortcuts(event.detail?.customer))
 installFinder({
-  icon, nav, groups, url, route, scopedPages, localSites, archivePage,
+  icon, nav, groups, url, route, scopedPages, localSites, externalPages,
   customers: () => authorizedCustomers(store),
   current: () => roots.topbar.querySelector('[data-managed-customer]')?.dataset.id,
 })

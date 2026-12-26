@@ -25,7 +25,8 @@ TICKET_SECONDS = 60
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS control_tenants (
-    id TEXT PRIMARY KEY COLLATE NOCASE, name TEXT NOT NULL, enabled INTEGER NOT NULL DEFAULT 1
+    id TEXT PRIMARY KEY COLLATE NOCASE, name TEXT NOT NULL, enabled INTEGER NOT NULL DEFAULT 1,
+    revision INTEGER NOT NULL DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS control_instances (
     id TEXT PRIMARY KEY COLLATE NOCASE, tenant TEXT NOT NULL REFERENCES control_tenants,
@@ -34,7 +35,8 @@ CREATE TABLE IF NOT EXISTS control_instances (
 );
 CREATE TABLE IF NOT EXISTS control_users (
     id TEXT PRIMARY KEY, username TEXT UNIQUE NOT NULL COLLATE NOCASE, name TEXT NOT NULL,
-    admin INTEGER NOT NULL, enabled INTEGER NOT NULL, salt BLOB NOT NULL, digest BLOB NOT NULL
+    admin INTEGER NOT NULL, enabled INTEGER NOT NULL, salt BLOB NOT NULL, digest BLOB NOT NULL,
+    revision INTEGER NOT NULL DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS control_memberships (
     user TEXT REFERENCES control_users, tenant TEXT REFERENCES control_tenants,
@@ -99,6 +101,12 @@ def identity(row):
     return dict(id=row["id"], username=row["username"], displayName=row["name"])
 
 
+def check_revision(row, data):
+    # The enclosing BEGIN IMMEDIATE also protects the membership and session changes.
+    if type(data.get("revision")) is not int or data["revision"] != row["revision"]:
+        raise Error("记录已更新，请刷新后重试。", 409)
+
+
 def audit(db, actor, action, detail):
     db.execute("INSERT INTO control_audit(stamp,actor,action,detail) VALUES (?,?,?,?)",
                (int(time()), actor, action, detail))
@@ -133,6 +141,9 @@ class Store:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with closing(sqlite3.connect(self.path)) as db, db:
             db.executescript("BEGIN IMMEDIATE;\n" + SCHEMA)
+            for table in ("control_tenants", "control_users"):
+                if not any(col[1] == "revision" for col in db.execute(f"PRAGMA table_info({table})")):
+                    db.execute(f"ALTER TABLE {table} ADD COLUMN revision INTEGER NOT NULL DEFAULT 0")
             for t in self.targets.values():
                 validate_instance_id(t.tenant_id)
                 db.execute("INSERT OR IGNORE INTO control_tenants(id,name) VALUES(?,?)",
@@ -158,7 +169,7 @@ class Store:
         if not user:
             return dict(initialized=bool(db.execute("SELECT 1 FROM control_users LIMIT 1").fetchone()), user=None)
         admin = bool(user["admin"])
-        tenants = [dict(id=r["id"], name=r["name"], enabled=bool(r["enabled"])) for r in db.execute("""
+        tenants = [dict(id=r["id"], name=r["name"], enabled=bool(r["enabled"]), revision=r["revision"]) for r in db.execute("""
             SELECT * FROM control_tenants WHERE ? OR (enabled AND id IN
                 (SELECT tenant FROM control_memberships WHERE user=?)) ORDER BY name""", (admin, user["id"]))]
         data = dict(initialized=True, user=dict(**identity(user), administrator=admin),
@@ -179,7 +190,7 @@ class Store:
             for row in db.execute("SELECT * FROM control_memberships ORDER BY tenant"):
                 members.setdefault(row["user"], []).append(row["tenant"])
             data["users"] = [dict(**identity(r), administrator=bool(r["admin"]), enabled=bool(r["enabled"]),
-                                  tenantIds=members.get(r["id"], []))
+                                  tenantIds=members.get(r["id"], []), revision=r["revision"])
                              for r in db.execute("SELECT * FROM control_users ORDER BY admin DESC,username")]
             data["audit"] = [dict(r) for r in db.execute("SELECT * FROM control_audit ORDER BY id DESC LIMIT 100")]
         return data
@@ -197,7 +208,7 @@ class Store:
             if db.execute("SELECT 1 FROM control_users LIMIT 1").fetchone():
                 raise Error("管理员已创建，请登录。", 409)
             user_id, salt = uuid4().hex, token_bytes(16)
-            db.execute("INSERT INTO control_users VALUES(?,?,?,1,1,?,?)",
+            db.execute("INSERT INTO control_users(id,username,name,admin,enabled,salt,digest) VALUES(?,?,?,1,1,?,?)",
                        (user_id, login, label(data.get("displayName")), salt, password_hash(password, salt)))
             audit(db, login, "初始化管理员", login)
         else:
@@ -225,14 +236,17 @@ class Store:
         if old:
             if old["id"] != key or data.get("create"):
                 raise Error("租户编号已存在。", 409)
-            db.execute("UPDATE control_tenants SET name=?,enabled=? WHERE id=?", (name, active, key))
+            check_revision(old, data)
+            db.execute("UPDATE control_tenants SET name=?,enabled=?,revision=revision+1 WHERE id=?", (name, active, key))
             if active != old["enabled"]:
                 db.execute("""UPDATE control_instances SET version=version+1,published=?,acknowledged=NULL
                               WHERE tenant=?""", (int(time()), key))
                 db.execute("""DELETE FROM control_grants WHERE instance IN
                               (SELECT id FROM control_instances WHERE tenant=?)""", (key,))
         else:
-            db.execute("INSERT INTO control_tenants VALUES(?,?,?)", (key, name, active))
+            if data.get("create") is not True:
+                raise Error("租户不存在，请刷新后重试。", 409)
+            db.execute("INSERT INTO control_tenants(id,name,enabled) VALUES(?,?,?)", (key, name, active))
         audit(db, actor, "修改租户" if old else "新增租户", f"{key} · {name} · {'启用' if active else '停用'}")
 
     def change_user(self, db, data, actor):
@@ -255,10 +269,11 @@ class Store:
             row = db.execute("SELECT * FROM control_users WHERE id=? AND NOT admin", (user_id,)).fetchone()
             if not row:
                 raise Error("未找到可编辑的统一账号。", 404)
+            check_revision(row, data)
             login = row["username"]
             if not password:
                 salt, hashed = row["salt"], row["digest"]
-            db.execute("UPDATE control_users SET name=?,enabled=?,salt=?,digest=? WHERE id=?",
+            db.execute("UPDATE control_users SET name=?,enabled=?,salt=?,digest=?,revision=revision+1 WHERE id=?",
                        (name, active, salt, hashed, user_id))
             db.execute("DELETE FROM control_sessions WHERE user=?", (user_id,))
             db.execute("DELETE FROM control_memberships WHERE user=?", (user_id,))
@@ -268,7 +283,7 @@ class Store:
             if db.execute("SELECT 1 FROM control_users WHERE username=?", (login,)).fetchone():
                 raise Error("登录名已存在。", 409)
             user_id = uuid4().hex
-            db.execute("INSERT INTO control_users VALUES(?,?,?,0,?,?,?)",
+            db.execute("INSERT INTO control_users(id,username,name,admin,enabled,salt,digest) VALUES(?,?,?,0,?,?,?)",
                        (user_id, login, name, active, salt, hashed))
             action = "新增统一账号"
         db.executemany("INSERT INTO control_memberships VALUES(?,?)", [(user_id, t) for t in sorted(set(tenants))])
@@ -347,7 +362,7 @@ class Store:
                 if not compare_digest(password_hash(data["password"], user["salt"]), user["digest"]):
                     raise Error("当前密码不正确。", 403)
                 salt = token_bytes(16)
-                db.execute("UPDATE control_users SET digest=?,salt=? WHERE id=?",
+                db.execute("UPDATE control_users SET digest=?,salt=?,revision=revision+1 WHERE id=?",
                            (password_hash(new, salt), salt, user["id"]))
                 db.execute("DELETE FROM control_sessions WHERE user=?", (user["id"],))
                 audit(db, actor, "变更密码", "已注销全部会话")

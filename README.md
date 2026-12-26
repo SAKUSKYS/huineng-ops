@@ -1,8 +1,8 @@
 # 汇能智能服务方与监测组件
 
-**© 2026 SAKUSKY · 保留权利**　[许可范围](LICENSE) · [非商业条款](LICENSES/HSL-NC-1.0.md) · [商业条款](LICENSES/HSL-Commercial-1.0.md) · [第三方声明](THIRD_PARTY_NOTICES.md)
+**© 2026 SAKUSKY · 非商业许可**　[许可范围](LICENSE) · [非商业条款](LICENSES/HSL-NC-1.0.md) · [商业条款](LICENSES/HSL-Commercial-1.0.md) · [第三方声明](THIRD_PARTY_NOTICES.md)
 
-协作限于已授权的项目任务。非商业使用须有明确的版本声明，商业使用须另行书面授权。
+自有代码及资料按 HSL-NC 1.0 授权个人学习、非商业研究和本地修改。商业使用、对外分发及生产部署须另行取得授权。第三方内容适用原许可。
 
 `provider/` 包含服务方主平台、运行监测页面及组件测试。`supervision/` 定期探测服务健康状态并保存历史。`control/` 包含可选控制中心的后端和部分页面。
 
@@ -22,11 +22,22 @@ python -B -X utf8 platform_stack.py status --config deploy/center.example.json
 
 打开 [服务方主平台](http://127.0.0.1:19032/) 或 [节点监测](http://127.0.0.1:19033/)。此示例没有客户站。验证结束后运行 `python -B -X utf8 platform_stack.py stop --config deploy/center.example.json`。
 
+## 统一登录与站点授权
+
+完成客户项目构建及初始化后，可用独立的双租户清单联调。该环境使用仿真网关和独立数据目录。
+
+```powershell
+python -B -X utf8 platform_stack.py check --config deploy/control.example.json
+python -B -X utf8 platform_stack.py start --config deploy/control.example.json
+```
+
+打开 [控制中心](http://127.0.0.1:19134/) 初始化管理员，或在[服务方主平台](http://127.0.0.1:19132/)的客户服务菜单进入。管理员配置租户、账号与站点模块，普通账号按租户范围只读进站。用 `python -B -X utf8 platform_stack.py stop --config deploy/control.example.json` 停止联调。
+
 ## 已知限制
 
-- 原工程缺少 `control/site/app.js`，启用 `control` 时启动器会报告缺少资源。上述示例未启用该服务。
+- 控制中心适用于同机部署，独立中心清单不启用统一登录。远程节点联络仅传送运行摘要。
 - `provider/site/fixtures.js` 提供演示档案。页面目录与设备型号目录是源码依赖。请勿提交真实客户资料、运行库或凭证。
 - `provider/legacy-page-editor/` 仅保留作历史参考。组件文档中的相对链接需在组装后使用。
 
 
-[六仓还原步骤与脚本](https://github.com/SAKUSKYS/huineng-platform/tree/dev-20261226.2/workspace) · 许可快照 `dev-20261226.2`
+[六仓还原步骤与脚本](https://github.com/SAKUSKYS/huineng-platform/tree/dev-20261226.4/workspace) · 许可快照 `dev-20261226.4`

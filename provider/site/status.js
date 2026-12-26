@@ -165,7 +165,7 @@ function details(s, managed) {
     ${facts([['运行时长', duration(fresh ? s.uptimeSeconds : null)], ['连续失败', count(fresh ? s.consecutiveFailures : null)],
       ['上次正常', time(s.lastSuccessAt)], ['24h 平均响应', latency(s.avgLatency24h)],
       ['24h 采样', count(s.samples24h)], ['最后采样', time(s.checkedAt)]])}
-    ${summary ? `<div class="ss-assets"><strong>站点与设备</strong><span>${summary.simulated ? '模拟采集' : '采集数据'} · ${time(summary.lastSampleAt)}</span></div>
+    ${summary ? `<div class="ss-assets"><strong>站点与设备</strong><span>${summary.simulated ? '模拟采集' : '采集数据'} · ${summary.simulated && summary.lastSampleAt == null ? '暂无采样' : time(summary.lastSampleAt)}</span></div>
       ${facts([['站点', metric(summary.sites)], ['设备', metric(summary.devices)], ['在线设备', metric(summary.onlineDevices)]])}` :
         s.role === 'customer' ? '<p class="ss-description">站点与设备 · ' + (fresh && s.status !== 'down' ? '未提供' : '暂无有效采样') + '</p>' : ''}
     ${dependencies.length ? '<div class="ss-deps">' + dependencies.map(c => `<div><strong>${components[c.key]}</strong>

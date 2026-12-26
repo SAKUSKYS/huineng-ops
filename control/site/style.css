@@ -67,7 +67,15 @@ td b { font-size: 14px; font-weight: 550; }
 .muted { color: var(--muted); }
 .empty { text-align: center; padding: 48px 16px; background: var(--surface); }
 dialog, .signin { background: var(--surface); padding: 24px; border: 0; width: min(488px, 100% - 32px); }
-.signin { width: min(408px, 100%); margin: clamp(16px, 10vh, 112px) auto 0; padding: 32px; }
+.signin { width: min(408px, 100%); margin: clamp(16px, 8vh, 80px) auto 0; padding: 32px; }
+.signin footer button { width: 100%; }
+.signin p, form small { margin: 0; }
+dialog { max-height: calc(100dvh - 32px); overflow-wrap: anywhere; }
+dialog > footer { margin-top: 16px; }
+dialog .actions button { padding-left: 0; }
+dialog .actions .warn { color: var(--warn); }
+main > .error:not(:empty) { margin: 0 0 16px; }
+[aria-busy=true] { opacity: .72; }
 dialog::backdrop { background: #0009; }
 form { display: grid; gap: 16px; }
 form label { display: grid; gap: 8px; font-size: 13px; overflow-wrap: anywhere; }
@@ -81,6 +89,8 @@ legend { padding: 0; margin-bottom: 8px; color: var(--muted); font-size: 13px; }
 .choices { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
 .choices .check { align-items: flex-start; flex-wrap: nowrap; }
 .choices input { flex: none; margin-top: 2px; }
+.module-list { display: flex; flex-wrap: wrap; column-gap: 12px; row-gap: 4px; }
+.module-list span { white-space: nowrap; }
 .error:empty, #profile:empty, #notice:empty { display: none; }
 footer { justify-content: flex-end; padding-top: 8px; }
 #notice { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); color: #131416; background: #d6e2e2; padding: 8px 16px; max-width: 90vw; }
@@ -110,4 +120,12 @@ footer { justify-content: flex-end; padding-top: 8px; }
   #profile { font-size: 12px; gap: 4px; }
   .brand span { padding-left: 8px; }
   #profile span { max-width: 76px; }
+}
+@media (max-width: 480px) {
+  #profile { width: 100%; justify-content: space-between; }
+  #profile :is(a,button) { padding: 8px; }
+  .heading .actions { flex-wrap: wrap; }
+  .choices { grid-template-columns: 1fr; }
+  dialog { padding: 16px; }
+  input, select { font-size: 16px; }
 }

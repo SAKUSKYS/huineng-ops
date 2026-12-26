@@ -216,7 +216,7 @@ export function mountDesk(root, { state, icon, customerStation, localSites }) {
 }
 
 // All routes remain shareable. Never keep an implicit customer in storage.
-export function installFinder({ icon, nav, groups, url, route, scopedPages, localSites, customers, current, archivePage }) {
+export function installFinder({ icon, nav, groups, url, route, scopedPages, localSites, customers, current, externalPages = [] }) {
   const dialog = document.createElement('dialog')
   dialog.id = 'service-finder'
   dialog.setAttribute('aria-label','搜索客户或功能')
@@ -247,7 +247,7 @@ export function installFinder({ icon, nav, groups, url, route, scopedPages, loca
       return { name:label, extra:aliases[id], context:scoped || managed ? owner.name : groups.find(([,ids]) => ids.includes(id))?.[0],
         path:url(id, scoped ? {customer:owner.id} : managed ? {instance:local.instance} : {}) }
     })
-    if (archivePage) pages.push(archivePage)
+    pages.push(...externalPages)
     pages.push({name:'新建演示客户',extra:'新增 开通 创建',context:'演示档案',path:url('provision')})
     const groupsToSearch = switching ? [['切换客户',names]] : [['客户',names],['功能',pages]]
     dialog.innerHTML = '<div class="desk-query">' + icon('search') +
