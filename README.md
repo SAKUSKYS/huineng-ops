@@ -1,5 +1,9 @@
 # 汇能智能服务方与监测组件
 
+**© 2026 SAKUSKY · 保留权利**　[许可范围](LICENSE) · [非商业条款](LICENSES/HSL-NC-1.0.md) · [商业条款](LICENSES/HSL-Commercial-1.0.md) · [第三方声明](THIRD_PARTY_NOTICES.md)
+
+协作限于已授权的项目任务。非商业使用须有明确的版本声明，商业使用须另行书面授权。
+
 `provider/` 包含服务方主平台、运行监测页面及组件测试。`supervision/` 定期探测服务健康状态并保存历史。`control/` 包含可选控制中心的后端和部分页面。
 
 ## 还原开发目录
@@ -25,4 +29,4 @@ python -B -X utf8 platform_stack.py status --config deploy/center.example.json
 - `provider/legacy-page-editor/` 仅保留作历史参考。组件文档中的相对链接需在组装后使用。
 
 
-[六仓还原步骤与脚本](https://github.com/SAKUSKYS/huineng-platform/tree/dev-20261226.1/workspace) · 开发快照 `dev-20261226.1`
+[六仓还原步骤与脚本](https://github.com/SAKUSKYS/huineng-platform/tree/dev-20261226.2/workspace) · 许可快照 `dev-20261226.2`
