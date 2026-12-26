@@ -1,0 +1,78 @@
+.authorization-page { min-width: 0; font-variant-numeric: tabular-nums; }
+.authorization-page .page-heading { align-items: start; flex-wrap: wrap; }
+.authorization-tabs { display: flex; gap: 4px; padding: 0 4px; border-block-end: 1px solid var(--line); margin-block-end: 12px; }
+.authorization-tabs a { display: inline-flex; align-items: center; padding: 8px 12px; color: var(--muted); border-block-end: 2px solid transparent; }
+.authorization-tabs a:hover { background: var(--hover); color: var(--text); }
+.authorization-tabs a[aria-current] { border-block-end-color: var(--accent); color: var(--accent); font-weight: 650; }
+.authorization-filters, .authorization-links { display: flex; flex-wrap: wrap; gap: 8px 12px; padding: 12px 16px; }
+.authorization-filters { align-items: end; border-bottom: 1px solid var(--soft-line); }
+.authorization-filters > label:first-child { flex: 0 1 320px; }
+.authorization-filters > label:last-child { flex: 0 1 160px; }
+.authorization-page .stacked-control { gap: 4px; min-width: 0; }
+.authorization-page .stacked-control :is(input, select, .select-enhancer-trigger) {
+  width: 100%;
+  min-width: 0;
+  min-height: 36px;
+}
+.authorization-page .stacked-control input {
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--page);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+}
+.authorization-count, .authorization-empty, .authorization-note { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.authorization-count, .authorization-empty { padding: 8px 16px; }
+.authorization-table { table-layout: fixed; white-space: normal; }
+.authorization-table :is(th, td) { vertical-align: top; padding: 8px 12px; overflow-wrap: anywhere; }
+.authorization-table th[scope="row"] { font-size: 13px; }
+.authorization-table th:nth-child(1) { width: 20%; }
+.authorization-table th:nth-child(2) { width: 104px; }
+.authorization-table th:nth-child(3) { width: 136px; }
+.authorization-table th:nth-child(5) { width: 120px; }
+.authorization-table th:nth-child(6) { width: 110px; }
+.authorization-table small { display: block; margin-top: 4px; font-size: 12px; font-weight: 400; color: var(--muted); line-height: 1.45; }
+.authorization-table time { white-space: nowrap; }
+.authorization-date-label { display: none; color: var(--muted); }
+.authorization-table td:last-child { text-align: start; }
+.authorization-table .button { min-height: 32px; white-space: nowrap; }
+.authorization-editor { display: grid; grid-template-columns: minmax(0, 2fr) minmax(256px, 1fr); gap: 12px; align-items: start; }
+.authorization-form-body { display: grid; gap: 12px; padding: 12px 16px; }
+.authorization-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 12px; }
+.authorization-template { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; max-width: 392px; }
+.authorization-template .button { min-height: 36px; }
+.authorization-module-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.authorization-module-options .choice { gap: 8px; min-height: 56px; }
+.authorization-module-options input { flex: none; }
+.authorization-module-options .helper { white-space: nowrap; }
+.authorization-current .facts dd { min-width: 0; overflow-wrap: anywhere; }
+.authorization-links { padding-top: 0; }
+.authorization-error { margin: 0; color: var(--red); font-size: 13px; }
+.authorization-diff :is(th, td) { white-space: normal; overflow-wrap: anywhere; text-align: start; }
+.authorization-diff th[scope="row"] { min-width: 78px; }
+.authorization-diff + .authorization-note { margin-block-start: 8px; }
+@media (max-width: 1060px) {
+  .authorization-editor { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 930px) {
+  .authorization-table, .authorization-table tbody { display: block; }
+  .authorization-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .authorization-table tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; padding: 12px 16px;
+    border-block-start: 1px solid var(--soft-line); }
+  .authorization-table tbody :is(th, td) { padding: 0; border: 0; }
+  .authorization-table th[scope="row"] { width: auto; }
+  .authorization-table td:nth-child(3) { grid-column: 1 / -1; }
+  .authorization-table td:nth-child(3) small { display: inline; margin-inline-start: 8px; }
+  .authorization-date-label { display: inline; }
+  .authorization-table td:nth-child(4) { grid-column: 1 / -1; }
+  .authorization-table td:last-child { align-self: end; }
+}
+@media (max-width: 550px) {
+  .authorization-filters > label:first-child { flex-basis: 100%; }
+  .authorization-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .authorization-fields:not(.authorization-quotas) > :first-child { grid-column: 1 / -1; }
+  .authorization-module-options { grid-template-columns: minmax(0, 1fr); }
+  .authorization-editor .form-foot { flex-wrap: wrap; }
+}

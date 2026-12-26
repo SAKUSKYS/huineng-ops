@@ -1,0 +1,38 @@
+:root {
+  --select-surface: var(--ticket-field, var(--surface));
+  --select-panel: var(--raised);
+  --select-border: var(--line);
+  --select-text: var(--text);
+  --select-muted: var(--muted);
+  --select-accent: var(--accent);
+  --select-radius: 0px;
+  --select-font-size: 13px;
+  --select-option-height: 34px;
+  --site-scrollbar-thumb: color-mix(in srgb, var(--muted) 60%, var(--surface));
+  --site-scrollbar-track: var(--page);
+}
+
+.inline-control > .select-enhancer-trigger { min-height: 36px; min-width: 124px; }
+.ticket-filters .inline-control > .select-enhancer-trigger { min-width: 104px; }
+.stacked-control > .select-enhancer-trigger { width: min(100%, 320px); }
+.provision-body .stacked-control > .select-enhancer-trigger,
+.reference-field > .select-enhancer-trigger,
+.ticket-field > .select-enhancer-trigger,
+.ticket-filters > .select-enhancer-trigger { width: 100%; min-width: 0; }
+.ticket-filters > .select-enhancer-trigger { min-height: 34px; }
+
+:root, * {
+  scrollbar-width: thin;
+  scrollbar-color: var(--site-scrollbar-thumb) var(--site-scrollbar-track);
+}
+
+@supports not (scrollbar-color: currentColor transparent) {
+  ::-webkit-scrollbar { width: 9px; height: 9px; }
+  ::-webkit-scrollbar-track { background: var(--site-scrollbar-track); }
+  ::-webkit-scrollbar-thumb { background: var(--site-scrollbar-thumb); }
+  ::-webkit-scrollbar-corner { background: var(--site-scrollbar-track); }
+}
+
+@media (forced-colors: active) {
+  :root, * { scrollbar-color: auto; }
+}

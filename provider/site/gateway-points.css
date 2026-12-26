@@ -1,0 +1,83 @@
+.gp {
+  container-type: inline-size;
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.gp small { display: block; color: var(--muted); }
+.gp > header, .gp-gateway, .gp-draft, .gp-filters, .gp-filters label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.gp > header { padding: 8px 0 16px; }
+#gp-owner:not(:empty) {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px;
+  padding: 8px 16px; background: var(--surface); color: var(--muted); border-bottom: 1px solid var(--line);
+}
+.gp > header small, .gp-gateway a:last-child, .gp-draft button:first-of-type, #gp-total { margin-left: auto; }
+.gp select, .gp input { min-width: 0; max-width: 100%; }
+.gp input:not([type="checkbox"]) {
+  background: var(--page);
+  border: 1px solid var(--line);
+  min-height: 36px;
+  padding: 6px 10px;
+}
+.gp-gateway, .gp-draft, .gp-filters { padding: 12px 16px; background: var(--surface); }
+.gp-gateway { gap: 12px clamp(16px, 3cqw, 60px); font-size: 14px; }
+.gp-gateway small { margin-bottom: 3px; }
+.gp-gateway .text-good, .gp-quality[data-quality="good"] { color: var(--good); }
+.gp-quality[data-quality="bad"] { color: var(--red); }
+.gp-draft { border-top: 1px solid var(--line); gap: 8px 12px; }
+.gp-draft strong { color: var(--amber); }
+.gp .button:disabled { opacity: .5; }
+.gp-list { margin-top: 16px; background: var(--surface); }
+.gp-filters { gap: 8px; }
+.gp-filters label { gap: 6px; margin-inline: 4px; }
+.gp-scroll { max-height: max(320px, calc(100dvh - 334px)); overflow: auto; scrollbar-width: thin; }
+.gp th { position: sticky; top: 0; background: var(--raised); font-size: 12px; }
+.gp :is(td,th) { padding: 7px 12px; }
+.gp td:first-child, .gp th:first-child { padding-left: 16px; }
+.gp td:nth-child(3), .gp th:nth-child(3), .gp th:last-child { text-align: right; }
+.gp td:nth-child(3) { font-size: 15px; }
+.gp td:nth-child(3) span, .gp td:nth-child(5) { color: var(--muted); font-size: 12px; }
+.gp td:nth-child(6) { width: 23%; min-width: 120px; white-space: normal; color: var(--amber); }
+.gp td .text-link { border: none; background: transparent; padding: 8px 0; }
+.gp td.gp-empty { padding: 32px; text-align: center; color: var(--muted); }
+.gp dialog { width: min(464px, calc(100vw - 24px)); }
+.gp-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 16px 20px; gap: 12px; }
+.gp-fields > :not(label), .gp-fields > label:first-child { grid-column: 1 / -1; }
+.gp-fields label { display: grid; gap: 4px; }
+.gp-fields input { width: 100%; }
+.gp-fields [role="alert"]:empty { display: none; }
+.gp footer { flex-wrap: wrap; gap: 8px; }
+#gp-remove { margin-right: auto; }
+@container (max-width: 740px) {
+  .gp > header, .gp-draft, .gp-filters { gap: 8px; }
+  #gp-customer { order: 1; width: 100%; }
+  .gp-gateway, .gp-draft, .gp-filters { padding: 10px; }
+  .gp-gateway { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 13px; }
+  .gp-gateway small { margin: 0; }
+  .gp-gateway > a:last-child { grid-column: 2; grid-row: 1; }
+  .gp-draft > small { width: 100%; }
+  .gp-draft button:first-of-type { margin-left: 0; }
+  .gp-list { margin-top: 8px; }
+  .gp-filters select { flex: 1; }
+  #gp-query { width: 100%; }
+  .gp th:nth-child(5), .gp td:nth-child(5) { display: none; }
+  .gp :is(td,th) { padding: 6px; }
+}
+@container (max-width: 520px) {
+  .gp-scroll { max-height: 65dvh; }
+  .gp table, .gp tbody { display: block; }
+  .gp thead { display: none; }
+  .gp tr { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 4px 12px; padding: 8px 10px; }
+  .gp td, .gp td:first-child { padding: 0; white-space: normal; }
+  .gp td:first-child { grid-column: 1 / -1; color: var(--muted); font-size: 12px; }
+  .gp td:first-child small { display: inline; margin-left: 8px; }
+  .gp td:nth-child(6) { grid-column: 1 / 3; width: auto; }
+  .gp td:nth-child(6) span::before { content: '草稿 · '; }
+  .gp td .text-link { padding: 4px 0; }
+}

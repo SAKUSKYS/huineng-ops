@@ -1,0 +1,160 @@
+.platform-select-list :is(a,summary) { display:flex; align-items:center; gap:16px; padding:12px 16px; color:var(--muted); cursor:pointer; }
+.platform-select-list summary { display:list-item; }
+.platform-select-list a { border-top:1px solid var(--soft-line); }
+.platform-select-list :is(a,summary):hover { background:var(--hover); }
+.platform-select-list b, .platform-select-list small { display:block; overflow-wrap:anywhere; }
+.platform-select-list b { color:var(--text); margin-bottom:4px; }
+.platform-select-list a span:first-child { flex:1; min-width:0; }
+.platform-select-list a strong { font-size:13px; color:var(--accent); font-weight:500; }
+@media(max-width:600px) { .platform-select-list a span:nth-child(2) { display:none; } }
+.platform-config { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; container-type: inline-size; font-variant-numeric: tabular-nums; }
+.platform-config .page-heading { margin: 0; align-items: center; flex-wrap: wrap; }
+.platform-tabs, .platform-views, .platform-actions, .platform-header-status, .platform-toolbar, .platform-toolbar label,
+.platform-edit-bar, .platform-picker-head, .platform-group-title, .platform-plan { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.platform-tabs { padding: 4px; background: var(--surface); gap: 4px; }
+.platform-tabs a { color: var(--muted); padding: 8px 16px; font-size: 13px; }
+.platform-tabs a:hover { color: var(--text); background: var(--hover); }
+.platform-tabs a[aria-current] { color: var(--accent); background: var(--accent-soft); font-weight: 650; }
+.platform-toolbar { gap: 12px 24px; justify-content: space-between; }
+.platform-toolbar label { gap: 16px; min-width: 0; font-size: 14px; font-weight: 600; }
+.platform-toolbar select { min-width: 0; width: clamp(240px,32vw,440px); min-height: 40px; padding-inline: 12px; background: var(--surface); }
+.platform-header-status { gap: 16px; color: var(--muted); font-size: 13px; }
+.platform-header-status > span + span { padding-inline-start: 16px; border-inline-start: 1px solid var(--line); }
+.platform-header-status strong { margin-inline-start: 4px; color: var(--text); }
+.platform-config .panel-head, .platform-edit-bar { min-height: 0; padding: 16px; border-bottom: 1px solid var(--soft-line); }
+.platform-edit-bar { justify-content: space-between; padding: 0 16px; }
+.platform-views { gap: 24px; }
+.platform-views button { background: transparent; border: 0; border-bottom: 2px solid transparent; min-height: 56px; padding: 0; font-size: 14px; color: var(--muted); white-space: nowrap; }
+.platform-views button:hover { color: var(--text); }
+.platform-views button[aria-pressed="true"] { color: var(--accent); border-color: currentColor; font-weight: 650; }
+.platform-actions { padding-block: 8px; }
+.platform-edit-status, .platform-muted, .platform-note { color: var(--muted); font-size: 12px; }
+.platform-edit-status { margin-inline-end: 8px; }
+.platform-reset-edit { border: 0; background: transparent; padding: 6px 0; color: var(--accent); font-size: 12px; }
+.platform-reset-edit:hover { text-decoration: underline; }
+.platform-edit-status.has-changes { color: var(--amber); }
+.platform-config .button.primary:disabled { color: var(--muted); background: var(--raised); border-color: var(--line); }
+.platform-fields { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; padding: 16px; }
+.platform-fields label, .platform-plan-form label, #platform-deployment-type label {
+  display: grid; gap: 8px; min-width: 0; color: var(--muted); font-size: 13px;
+}
+.platform-config input:not([type="checkbox"]), .platform-plan-form input, .platform-fields select {
+  width: 100%; min-width: 0; min-height: 38px; padding: 8px 12px; border: 1px solid var(--line);
+  background: var(--page); color: var(--text); font-size: 14px; border-radius: 0;
+}
+.platform-fields select:disabled { color: var(--quiet); cursor: not-allowed; }
+.platform-config :is(input,select):not([disabled]):hover { border-color: var(--quiet); }
+.platform-picker-head { justify-content: space-between; padding: 8px 16px 16px; }
+.platform-picker-head h2 { font-size: 16px; }
+.platform-picker-head h2 span { margin-inline-start: 8px; font-weight: 400; color: var(--muted); font-size: 13px; }
+.platform-config .platform-picker-head input[type="search"] { width: min(46%, 264px); font-size: 13px; }
+.platform-menu-options { display: grid; grid-template-columns: clamp(168px,20cqw,240px) minmax(0,1fr); border-top: 1px solid var(--line); }
+.platform-group-list { padding: 8px; display: grid; align-content: start; gap: 4px; border-inline-end: 1px solid var(--line); }
+.platform-group-list button {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px; border: 0; padding: 8px 12px; min-height: 42px;
+  border-left: 3px solid transparent; background: transparent; font-size: 14px; text-align: left;
+}
+.platform-group-list small { color: var(--muted); }
+.platform-group-list button:hover { background: var(--hover); }
+.platform-group-list button[aria-pressed=true] { color: var(--accent); background: var(--accent-soft); border-color: currentColor; font-weight: 650; }
+.platform-group-list button[aria-pressed=true] small { color: inherit; font-weight: 500; }
+.platform-group-pages { min-width: 0; padding: 16px 24px; }
+.platform-group-pages fieldset { min-width: 0; padding: 0; border: none; }
+.platform-group-title { justify-content: space-between; padding-bottom: 8px; }
+.platform-group-title h3 { font-size: 15px; }
+.platform-group-check, .platform-options label { display: flex; min-width: 0; align-items: center; gap: 8px; cursor: pointer; min-height: 32px; }
+.platform-group-check { font-size: 13px; color: var(--muted); }
+.platform-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 16px; }
+.platform-options label { padding: 12px 8px; min-height: 52px; font-size: 14px; overflow-wrap: anywhere; border-top: 1px solid var(--soft-line); }
+.platform-options label small { font-size: 11px; color: var(--amber); }
+.platform-options label:has(input:not(:checked)) { color: var(--muted); }
+.platform-options label:hover { background: var(--hover); }
+.platform-menu-options input[type="checkbox"] { cursor: pointer; accent-color: var(--accent); margin: 0; flex: 0 0 auto; width: 17px; height: 17px; }
+.platform-plan { justify-content: space-between; }
+.platform-error { color: var(--red); overflow-wrap: anywhere; font-size: 13px; }
+.platform-editor > :is(.platform-error,.platform-note) { padding: 12px 16px; background: var(--raised); }
+.platform-preview-brand { display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; align-items: baseline; padding: 16px; overflow-wrap: anywhere; }
+.platform-preview-brand strong { font-size: 18px; }
+.platform-preview-brand span { color: var(--muted); font-size: 13px; }
+.platform-preview-list { padding: 0 16px; }
+.platform-preview-list section { display: grid; grid-template-columns: minmax(80px, .2fr) 1fr; padding: 16px 0; border-top: 1px solid var(--soft-line); }
+.platform-preview-list h3 { color: var(--muted); font-size: 13px; }
+.platform-preview-list ul, .platform-history { padding: 0; list-style: none; }
+.platform-preview-list ul { display: grid; grid-template-columns: repeat(auto-fill,minmax(132px,1fr)); gap: 8px 16px; }
+.platform-preview-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: 22px; font-size: 14px; }
+.platform-preview-list li.is-restricted { color: var(--muted); }
+.platform-preview-list li span { color: var(--amber); font-size: 11px; }
+.platform-preview .platform-note { padding: 12px 16px; border-top: 1px solid var(--soft-line); }
+.platform-changes { display: grid; gap: 6px; }
+.platform-changes div { display: grid; grid-template-columns: minmax(60px, auto) minmax(0, 1fr); gap: 8px; align-items: baseline; }
+.platform-changes dt { color: var(--muted); font-size: 12px; }
+.platform-changes dd { line-height: 1.55; overflow-wrap: anywhere; }
+.platform-diff [data-platform-diff], .platform-versions > .platform-muted { padding: 10px 16px; }
+.platform-history { max-height: 280px; overflow: auto; }
+.platform-history li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 16px; border-bottom: 1px solid var(--soft-line); }
+.platform-history li:last-child { border-bottom: 0; }
+.platform-history-action { display: inline-block; margin-inline: 5px; color: var(--muted); }
+.platform-history small { display: block; margin-top: 3px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.platform-instances table { min-width: 600px; }
+.platform-instances tr.is-current th, .platform-instances tr.is-current td { background: var(--accent-soft); }
+.platform-instances tbody th { color: var(--text); text-align: left; background: var(--surface); }
+.platform-instance-content, .platform-unavailable { padding: 12px 16px; }
+.platform-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line); }
+.platform-kpis div { min-width: 0; padding: 10px; background: var(--raised); }
+.platform-kpis span { display: block; color: var(--muted); font-size: 12px; }
+.platform-kpis strong { display: block; margin-top: 3px; font-size: 17px; overflow-wrap: anywhere; }
+.platform-instance-actions { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 10px; padding: 12px 0; }
+#platform-deployment-type { display: flex; align-items: end; gap: 8px; min-width: 0; }
+.platform-plan { border-top: 1px solid var(--line); padding-top: 10px; }
+.platform-plan h3 { font-size: 14px; margin-bottom: 4px; }
+.platform-plan .platform-note { margin-top: 2px; }
+.platform-plan-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 8px; margin-bottom: 8px; }
+
+@container (max-width: 880px) {
+  .platform-options { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .platform-views { gap: 16px; }
+  .platform-group-pages { padding: 16px; }
+}
+@container (min-width: 726px) and (max-width: 850px) {
+  .platform-actions { gap: 6px; }
+  .platform-actions .button { padding-inline: 8px; }
+  .platform-views { gap: 12px; }
+  .platform-views button { font-size: 13px; }
+}
+@container (max-width: 725px) {
+  .platform-toolbar label { width: 100%; }
+  .platform-toolbar select { flex: 1; }
+  .platform-edit-bar { display: contents; }
+  .platform-editor { display: flex; flex-direction: column; overflow: visible; }
+  .platform-actions { order: 2; position: sticky; z-index: 1; bottom: 0; background: var(--surface); padding: 12px; border-top: 1px solid var(--line); }
+  .platform-edit-status { margin-right: auto; }
+  .platform-views { justify-content: space-between; gap: 4px; padding-inline: 12px; border-bottom: 1px solid var(--line); }
+  .platform-views button { min-height: 44px; font-size: 13px; }
+  .platform-fields { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; padding: 12px; }
+  .platform-fields label:first-child { grid-column: 1/-1; }
+  .platform-picker-head { padding: 4px 12px 12px; }
+  .platform-picker-head h2 { font-size: 14px; }
+  .platform-picker-head h2 span { font-size: 12px; margin: 0; }
+  .platform-menu-options { grid-template-columns: minmax(0,1fr); }
+  .platform-group-list { grid-template-columns: repeat(4,minmax(0,1fr)); border-right: none; border-bottom: 1px solid var(--line); }
+  .platform-group-list button { display: grid; justify-content: center; text-align: center; gap: 4px; padding: 8px 0; border-left: none; font-size: 13px; }
+  .platform-group-list small { font-size: 11px; }
+  .platform-group-pages { padding: 8px 12px 12px; }
+  .platform-options { gap: 0 8px; }
+  .platform-options label { padding: 8px 0; font-size: 13px; flex-wrap: wrap; gap: 4px; min-height: 44px; }
+  .platform-preview-list section { grid-template-columns: 1fr; gap: 8px; }
+  .platform-kpis strong { font-size: 15px; }
+  .platform-kpis div { padding: 8px; }
+  .platform-config .panel-head { padding: 12px; flex-wrap: wrap; }
+}
+@container (max-width: 390px) {
+  .platform-tabs a { padding-inline: 8px; }
+  .platform-actions { gap: 4px; padding: 8px; }
+  .platform-actions button { padding-inline: 8px; }
+  .platform-edit-status { max-width: 110px; }
+  .platform-actions button.platform-reset-edit { padding-inline: 2px; }
+  .platform-views button { font-size: 12px; }
+}
+@media (max-width: 560px) {
+  .platform-plan-form { grid-template-columns: 1fr; }
+}

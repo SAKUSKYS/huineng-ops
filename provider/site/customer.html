@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>我的服务 · 汇能智能</title>
+  <link rel="stylesheet" href="customer.css">
+  <link rel="stylesheet" href="select-enhancer.css">
+  <link rel="stylesheet" href="site-controls.css">
+</head>
+<body>
+  <a class="skip" href="#content">跳到主要内容</a>
+  <header class="service-bar">
+    <div class="brand"><strong>汇能智能</strong><small>客户服务</small></div>
+    <div class="identity"><span class="demo-status">演示环境</span><span id="customer-identity" hidden></span></div>
+  </header>
+  <main id="content" class="workspace" tabindex="-1">
+    <h1>我的服务</h1>
+    <p class="quiet" role="status">正在读取演示服务…</p>
+  </main>
+  <dialog id="decision" aria-labelledby="decision-title">
+    <form id="decision-form" class="decision-form">
+      <header class="dialog-heading"><h2 id="decision-title"></h2><button type="button" class="button icon-button" id="decision-close" aria-label="关闭">×</button></header>
+      <div id="decision-content" class="decision-content"></div>
+      <label>意见<textarea id="comment" maxlength="200" rows="3"></textarea></label>
+      <p role="alert" class="decision-error" id="decision-error" hidden></p>
+      <footer class="controls"><button type="button" class="button" id="decision-cancel">取消</button><button type="submit" class="button primary" id="decision-submit"></button></footer>
+    </form>
+  </dialog>
+  <div id="result" class="result" role="status" aria-live="polite" hidden></div>
+  <script type="module" src="customer.js"></script>
+  <script type="module" src="site-controls.js"></script>
+</body>
+</html>

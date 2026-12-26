@@ -1,0 +1,61 @@
+.reference-article { display: grid; gap: 8px; overflow-wrap: anywhere; }
+.reference-category { color: var(--muted); font-size: 12px; line-height: 1.5; }
+.reference-summary { color: var(--muted); line-height: 1.55; }
+.reference-text { display: grid; gap: 12px; padding-top: 8px; }
+.reference-text p { margin: 0; color: var(--text); line-height: 1.7; white-space: pre-line; }
+.reference-workspace { max-width: 960px; margin-inline: auto; }
+.reference-help { max-width: 840px; }
+.reference-help .panel-heading { gap: 8px 16px; }
+.reference-results { padding: 0; margin: 0; list-style: none; }
+.reference-results li { padding: 12px 16px; overflow-wrap: anywhere; }
+.reference-results li + li { border-top: 1px solid var(--rule, var(--soft-line, var(--line))); }
+.reference-results h3 { margin: 4px 0; }
+.reference-results h3 a { color: var(--accent); text-decoration: none; }
+.reference-results h3 a:hover { text-decoration: underline; }
+.reference-results li p { color: var(--muted); line-height: 1.5; font-size: 13px; }
+
+.reference-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  text-align: start;
+  font: inherit;
+  font-weight: 620;
+  overflow-wrap: anywhere;
+}
+.reference-link:hover { text-decoration: underline; text-underline-offset: 2px; }
+.reference-controls { display: flex; flex-wrap: wrap; align-items: end; justify-content: flex-end; gap: 8px; }
+.reference-filters { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+.reference-help .reference-filters { padding: 8px 16px; border-bottom: 1px solid var(--rule, var(--line)); }
+.reference-field { display: grid; gap: 8px; min-width: 0; font-size: 13px; }
+.reference-field small { color: var(--muted); line-height: 1.5; }
+.reference-field :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+  min-height: 36px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  color: var(--text);
+  background: var(--ticket-field, var(--page));
+  font: inherit;
+}
+.reference-field :is(input, select, textarea):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.reference-field textarea { resize: vertical; line-height: 1.55; }
+.reference-help .reference-filters .reference-field:first-child { flex: 1 1 180px; }
+.reference-editor { max-width: 880px; }
+.reference-form { display: grid; gap: 16px; padding: 8px 20px 20px; }
+.reference-form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; }
+.reference-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.reference-table-title { min-width: 200px; white-space: normal; overflow-wrap: anywhere; }
+.reference-error { color: var(--danger, var(--red)); line-height: 1.5; }
+.reference-empty { padding: 16px 20px; color: var(--muted); }
+.reference-article-actions { margin-top: 16px; }
+.ticket-help-title:focus { outline: none; }
+
+@media (max-width: 480px) {
+  .reference-form { padding-inline: 12px; }
+  .reference-form-row { grid-template-columns: minmax(0, 1fr); }
+  .reference-editor .form-foot { flex-wrap: wrap; }
+}

@@ -1,0 +1,188 @@
+.provision-area {
+  max-width: 1360px;
+  margin-inline: auto;
+}
+
+.provision-heading :is(h1, p) { overflow-wrap: anywhere; }
+.provision-heading { align-items: center; }
+.provision-layout,
+.provision-maintenance,
+.provision-plan-grid {
+  display: grid;
+  gap: 16px;
+  align-items: start;
+}
+
+.provision-layout { grid-template-columns: minmax(0, 2fr) minmax(224px, 1fr); }
+.provision-maintenance { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.provision-plan-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; }
+.provision-area > [data-provision-form="plan"] { margin-bottom: 16px; }
+.provision-aside { position: sticky; top: 16px; }
+.provision-stations { grid-column: 1 / -1; }
+
+.provision-body {
+  display: grid;
+  gap: 16px;
+  padding: 8px 20px 20px;
+}
+
+.provision-body h3 { font-size: 14px; }
+.provision-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+.provision-body .stacked-control { min-width: 0; color: var(--text); }
+.provision-body .stacked-control > :is(input, select) {
+  min-width: 0;
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  color: var(--text);
+  background: var(--page);
+  font-size: 13px;
+}
+
+.provision-body :is(input, select)[aria-invalid="true"] { border-color: var(--red); }
+.provision-body input[type="date"] { max-width: 208px; }
+.provision-body fieldset {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+}
+
+.provision-body legend { padding: 0; margin-bottom: 8px; font-size: 13px; font-weight: 650; }
+.provision-custom { border-block:1px solid var(--soft-line); }
+.provision-custom summary { font-size:13px; cursor:pointer; padding:12px 0; color:var(--accent); }
+.provision-custom .provision-modules { padding-bottom:16px; }
+.provision-form[data-provision-form="create"] .form-foot { justify-content:space-between; }
+.provision-package-options,
+.provision-modules {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.provision-package-option,
+.provision-modules label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.provision-package-option {
+  border: 1px solid var(--soft-line);
+  background: var(--rail);
+}
+
+.provision-package-option:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.provision-modules label { background: var(--rail); }
+.provision-modules label:hover,
+.provision-package-option:hover:not(:has(input:checked)) { background: var(--hover); }
+.provision-area input:is([type="radio"], [type="checkbox"]) {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  margin: 1px 0 0;
+  accent-color: var(--accent);
+}
+
+.provision-modules input:disabled { opacity: 1; }
+.provision-package-option strong,
+.provision-modules strong {
+  display: block;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 620;
+  overflow-wrap: anywhere;
+}
+
+.provision-package-option small,
+.provision-modules strong + small,
+.provision-plan-card li small {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.provision-required {
+  margin-inline-start: 8px;
+  color: var(--accent);
+  font-size: 11px;
+}
+
+.provision-plan-loader { display: flex; align-items: flex-end; gap: 8px; }
+.provision-plan-loader label { flex: 1; }
+.provision-summary { padding: 0 20px; }
+.provision-facts {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+.provision-facts > div {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+  padding-block: 8px;
+  border-top: 1px solid var(--soft-line);
+}
+
+.provision-facts dt { color: var(--muted); font-size: 12px; }
+.provision-facts dd { overflow-wrap: anywhere; font-size: 13px; }
+.provision-note { color: var(--muted); font-size: 12px; line-height: 1.6; }
+.provision-aside > .provision-note { padding: 8px 20px 20px; }
+.provision-error {
+  color: var(--red);
+  border-inline-start: 2px solid var(--red);
+  padding: 8px;
+  background: color-mix(in srgb, var(--red) 8%, var(--surface));
+  line-height: 1.5;
+}
+
+.provision-empty { padding: 16px 20px; color: var(--muted); }
+.provision-stations [data-provision-form="site"] { margin: 0 20px 16px; background: var(--rail); border: 1px solid var(--soft-line); }
+.provision-stations .table-scroll { scroll-margin-top: 16px; }
+.provision-stations .table-scroll:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.provision-stations td:first-child { min-width: 144px; white-space: normal; overflow-wrap: anywhere; }
+.provision-stations td .button { min-height: 30px; padding: 4px 8px; }
+.provision-plan-card { display: flex; flex-direction: column; }
+.provision-plan-card .provision-body { flex: 1; }
+.provision-plan-card ul { display: grid; gap: 12px; padding: 0; list-style: none; }
+.provision-plan-card li { overflow-wrap: anywhere; }
+.provision-plan-card li strong { font-size: 13px; font-weight: 620; }
+.provision-plan-card .form-foot { justify-content: space-between; align-items: center; flex-wrap: wrap; }
+.provision-plan-card .form-foot > span { font-size: 12px; }
+.provision-area .panel-head:has(.button) { flex-wrap: wrap; }
+
+@media (max-width: 960px) {
+  .provision-plan-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .provision-maintenance { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 680px) {
+  .provision-layout,
+  .provision-plan-grid { grid-template-columns: minmax(0, 1fr); }
+  .provision-aside { position: static; }
+  .provision-heading { align-items: flex-start; flex-wrap: wrap; gap: 8px; }
+  .provision-body, .provision-summary { padding-inline: 12px; }
+  .provision-area .panel-head, .provision-area .form-foot { padding-inline: 12px; }
+  .provision-aside > .provision-note { padding-inline: 12px; }
+  .provision-stations [data-provision-form="site"] { margin-inline: 12px; }
+}
+
+@media (max-width: 420px) {
+  .provision-fields { grid-template-columns: minmax(0, 1fr); }
+  .provision-package-option, .provision-modules label { gap: 4px; }
+  .provision-package-option small, .provision-modules strong + small { font-size: 11px; }
+}
+
+@media (max-width: 340px) {
+  .provision-package-options, .provision-modules { grid-template-columns: minmax(0, 1fr); }
+}

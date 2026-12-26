@@ -1,0 +1,1508 @@
+{
+  "version": 1,
+  "models": [
+    {
+      "id": "YQK-9200",
+      "name": "电能质量在线监测装置",
+      "category": "电能质量",
+      "description": "用于用户侧或发电侧电能质量在线监测，适用于风电场、配电网及输电电压中枢等场景。",
+      "protocols": [
+        "Modbus RTU",
+        "Modbus TCP"
+      ],
+      "interfaces": [
+        "RS-485（Modbus RTU）",
+        "以太网（Modbus TCP）",
+        "IRIG-B 对时",
+        "USB（COMTRADE 波形导出）"
+      ],
+      "points": [
+        {
+          "key": "voltage_phase_a",
+          "name": "A 相电压",
+          "unit": "kV",
+          "kind": "number",
+          "source": "YQK-9200说明书.pdf · 印刷第 7 页 §5.1 主界面"
+        },
+        {
+          "key": "voltage_phase_b",
+          "name": "B 相电压",
+          "unit": "kV",
+          "kind": "number",
+          "source": "YQK-9200说明书.pdf · 印刷第 7 页 §5.1 主界面"
+        },
+        {
+          "key": "voltage_phase_c",
+          "name": "C 相电压",
+          "unit": "kV",
+          "kind": "number",
+          "source": "YQK-9200说明书.pdf · 印刷第 7 页 §5.1 主界面"
+        },
+        {
+          "key": "current_phase_a",
+          "name": "A 相电流",
+          "unit": "A",
+          "kind": "number",
+          "source": "YQK-9200说明书.pdf · 印刷第 7 页 §5.1 主界面"
+        },
+        {
+          "key": "current_phase_b",
+          "name": "B 相电流",
+          "unit": "A",
+          "kind": "number",
+          "source": "YQK-9200说明书.pdf · 印刷第 7 页 §5.1 主界面"
+        },
+        {
+          "key": "current_phase_c",
+          "name": "C 相电流",
+          "unit": "A",
+          "kind": "number",
+          "source": "YQK-9200说明书.pdf · 印刷第 7 页 §5.1 主界面"
+        },
+        {
+          "key": "frequency",
+          "name": "电网频率",
+          "unit": "Hz",
+          "kind": "number",
+          "source": "YQK-9200说明书.pdf · 印刷第 7 页 §5.1 主界面"
+        },
+        {
+          "key": "active_power_total",
+          "name": "总有功功率",
+          "unit": "kW",
+          "kind": "number",
+          "source": "YQK-9200说明书.pdf · 印刷第 7 页 §5.1 主界面"
+        },
+        {
+          "key": "reactive_power_total",
+          "name": "总无功功率",
+          "unit": "kvar",
+          "kind": "number",
+          "source": "YQK-9200说明书.pdf · 印刷第 7 页 §5.1 主界面"
+        },
+        {
+          "key": "apparent_power_total",
+          "name": "总视在功率",
+          "unit": "kVA",
+          "kind": "number",
+          "source": "YQK-9200说明书.pdf · 印刷第 16 页 §5.10 数据预览（一次值）"
+        },
+        {
+          "key": "power_factor_total",
+          "name": "总功率因数",
+          "unit": "",
+          "kind": "number",
+          "source": "YQK-9200说明书.pdf · 印刷第 7 页 §5.1 主界面"
+        },
+        {
+          "key": "voltage_unbalance",
+          "name": "电压不平衡度",
+          "unit": "%",
+          "kind": "number",
+          "source": "YQK-9200说明书.pdf · 印刷第 5 页 §4.4 电压、电流不平衡度"
+        },
+        {
+          "key": "current_unbalance",
+          "name": "电流不平衡度",
+          "unit": "%",
+          "kind": "number",
+          "source": "YQK-9200说明书.pdf · 印刷第 5 页 §4.4 电压、电流不平衡度"
+        },
+        {
+          "key": "voltage_deviation",
+          "name": "电压偏差",
+          "unit": "%",
+          "kind": "number",
+          "source": "YQK-9200说明书.pdf · 印刷第 5 页 §4.2 电压偏差"
+        },
+        {
+          "key": "frequency_deviation",
+          "name": "频率偏差",
+          "unit": "Hz",
+          "kind": "number",
+          "source": "YQK-9200说明书.pdf · 印刷第 5 页 §4.3 频率偏差"
+        },
+        {
+          "key": "voltage_thd_a",
+          "name": "A 相电压总谐波畸变率",
+          "unit": "%",
+          "kind": "number",
+          "source": "YQK-9200说明书.pdf · 印刷第 6–7 页 §4.5 谐波监测、§5.1 主界面"
+        },
+        {
+          "key": "current_thd_a",
+          "name": "A 相电流总谐波畸变率",
+          "unit": "%",
+          "kind": "number",
+          "source": "YQK-9200说明书.pdf · 印刷第 6–7 页 §4.5 谐波监测、§5.1 主界面"
+        },
+        {
+          "key": "switch_input",
+          "name": "开关量输入状态",
+          "unit": "",
+          "kind": "state",
+          "source": "YQK-9200说明书.pdf · 印刷第 4 页 §4 产品功能"
+        },
+        {
+          "key": "system_status",
+          "name": "系统运行状态",
+          "unit": "",
+          "kind": "state",
+          "source": "YQK-9200说明书.pdf · 印刷第 7 页 §5.1 主界面"
+        },
+        {
+          "key": "line_voltage_ab",
+          "name": "AB 线电压",
+          "unit": "kV",
+          "kind": "number",
+          "source": "YQK-9200说明书.pdf · 印刷第 16 页 §5.10 数据预览（一次值）"
+        },
+        {
+          "key": "zero_sequence_voltage",
+          "name": "零序电压",
+          "unit": "kV",
+          "kind": "number",
+          "source": "YQK-9200说明书.pdf · 印刷第 16 页 §5.10 数据预览（一次值）"
+        },
+        {
+          "key": "zero_sequence_current",
+          "name": "零序电流",
+          "unit": "A",
+          "kind": "number",
+          "source": "YQK-9200说明书.pdf · 印刷第 16 页 §5.10 数据预览（一次值）"
+        },
+        {
+          "key": "short_term_voltage_flicker_ab",
+          "name": "AB 线电压短时闪变 Pst",
+          "unit": "",
+          "kind": "number",
+          "source": "YQK-9200说明书.pdf · 印刷第 16 页 §5.10 数据预览（一次值）"
+        }
+      ],
+      "events": [
+        "电压偏差越限",
+        "谐波越限",
+        "电压暂升",
+        "电压骤降",
+        "电压短时中断",
+        "瞬态过电压",
+        "开关量动作记录"
+      ],
+      "sources": [
+        {
+          "file": "YQK-9200说明书.pdf",
+          "section": "封面与印刷第 1–3 页 §1 概述、§2 技术参数"
+        },
+        {
+          "file": "YQK-9200说明书.pdf",
+          "section": "印刷第 4–7 页 §4 产品功能、§5.1 主界面"
+        },
+        {
+          "file": "YQK-9200说明书.pdf",
+          "section": "印刷第 14–16 页 §5.7 事件记录、§5.10 数据预览"
+        },
+        {
+          "file": "YQK-9200说明书.pdf",
+          "section": "印刷第 18–19 页 §6.2 开孔尺寸、§6.3 产品尺寸"
+        },
+        {
+          "file": "YQK-9200电能质量检测证书.pdf",
+          "section": "PDF 第 1–2 页 检验报告封面、送检型号"
+        }
+      ],
+      "notes": [
+        "事件与指标来自装置功能及主界面，现场可上送的字段、单位倍率和采集地址需与实际版本核对。",
+        "IRIG-B 为对时接口，USB 用于波形导出。",
+        "第 18 页开孔尺寸说明为 306 × 179 mm。检验报告对应 YQK-9200 送检样品。",
+        "两型号手册已核对的通信协议、技术参数和主要测量页面一致，具体硬件选配和固件差异待与实物核对。"
+      ]
+    },
+    {
+      "id": "YQK-9200B",
+      "name": "电能质量在线监测装置",
+      "category": "电能质量",
+      "description": "用于用户侧或发电侧电能质量在线监测，适用于风电场、配电网及输电电压中枢等场景。",
+      "protocols": [
+        "Modbus RTU",
+        "Modbus TCP"
+      ],
+      "interfaces": [
+        "RS-485（Modbus RTU）",
+        "以太网（Modbus TCP）",
+        "IRIG-B 对时",
+        "USB（COMTRADE 波形导出）"
+      ],
+      "points": [
+        {
+          "key": "voltage_phase_a",
+          "name": "A 相电压",
+          "unit": "kV",
+          "kind": "number",
+          "source": "YQK-9200B说明书.pdf · 印刷第 7 页 §5.1 主界面"
+        },
+        {
+          "key": "voltage_phase_b",
+          "name": "B 相电压",
+          "unit": "kV",
+          "kind": "number",
+          "source": "YQK-9200B说明书.pdf · 印刷第 7 页 §5.1 主界面"
+        },
+        {
+          "key": "voltage_phase_c",
+          "name": "C 相电压",
+          "unit": "kV",
+          "kind": "number",
+          "source": "YQK-9200B说明书.pdf · 印刷第 7 页 §5.1 主界面"
+        },
+        {
+          "key": "current_phase_a",
+          "name": "A 相电流",
+          "unit": "A",
+          "kind": "number",
+          "source": "YQK-9200B说明书.pdf · 印刷第 7 页 §5.1 主界面"
+        },
+        {
+          "key": "current_phase_b",
+          "name": "B 相电流",
+          "unit": "A",
+          "kind": "number",
+          "source": "YQK-9200B说明书.pdf · 印刷第 7 页 §5.1 主界面"
+        },
+        {
+          "key": "current_phase_c",
+          "name": "C 相电流",
+          "unit": "A",
+          "kind": "number",
+          "source": "YQK-9200B说明书.pdf · 印刷第 7 页 §5.1 主界面"
+        },
+        {
+          "key": "frequency",
+          "name": "电网频率",
+          "unit": "Hz",
+          "kind": "number",
+          "source": "YQK-9200B说明书.pdf · 印刷第 7 页 §5.1 主界面"
+        },
+        {
+          "key": "active_power_total",
+          "name": "总有功功率",
+          "unit": "kW",
+          "kind": "number",
+          "source": "YQK-9200B说明书.pdf · 印刷第 7 页 §5.1 主界面"
+        },
+        {
+          "key": "reactive_power_total",
+          "name": "总无功功率",
+          "unit": "kvar",
+          "kind": "number",
+          "source": "YQK-9200B说明书.pdf · 印刷第 7 页 §5.1 主界面"
+        },
+        {
+          "key": "apparent_power_total",
+          "name": "总视在功率",
+          "unit": "kVA",
+          "kind": "number",
+          "source": "YQK-9200B说明书.pdf · 印刷第 16 页 §5.10 数据预览（一次值）"
+        },
+        {
+          "key": "power_factor_total",
+          "name": "总功率因数",
+          "unit": "",
+          "kind": "number",
+          "source": "YQK-9200B说明书.pdf · 印刷第 7 页 §5.1 主界面"
+        },
+        {
+          "key": "voltage_unbalance",
+          "name": "电压不平衡度",
+          "unit": "%",
+          "kind": "number",
+          "source": "YQK-9200B说明书.pdf · 印刷第 5 页 §4.4 电压、电流不平衡度"
+        },
+        {
+          "key": "current_unbalance",
+          "name": "电流不平衡度",
+          "unit": "%",
+          "kind": "number",
+          "source": "YQK-9200B说明书.pdf · 印刷第 5 页 §4.4 电压、电流不平衡度"
+        },
+        {
+          "key": "voltage_deviation",
+          "name": "电压偏差",
+          "unit": "%",
+          "kind": "number",
+          "source": "YQK-9200B说明书.pdf · 印刷第 5 页 §4.2 电压偏差"
+        },
+        {
+          "key": "frequency_deviation",
+          "name": "频率偏差",
+          "unit": "Hz",
+          "kind": "number",
+          "source": "YQK-9200B说明书.pdf · 印刷第 5 页 §4.3 频率偏差"
+        },
+        {
+          "key": "voltage_thd_a",
+          "name": "A 相电压总谐波畸变率",
+          "unit": "%",
+          "kind": "number",
+          "source": "YQK-9200B说明书.pdf · 印刷第 6–7 页 §4.5 谐波监测、§5.1 主界面"
+        },
+        {
+          "key": "current_thd_a",
+          "name": "A 相电流总谐波畸变率",
+          "unit": "%",
+          "kind": "number",
+          "source": "YQK-9200B说明书.pdf · 印刷第 6–7 页 §4.5 谐波监测、§5.1 主界面"
+        },
+        {
+          "key": "switch_input",
+          "name": "开关量输入状态",
+          "unit": "",
+          "kind": "state",
+          "source": "YQK-9200B说明书.pdf · 印刷第 4 页 §4 产品功能"
+        },
+        {
+          "key": "system_status",
+          "name": "系统运行状态",
+          "unit": "",
+          "kind": "state",
+          "source": "YQK-9200B说明书.pdf · 印刷第 7 页 §5.1 主界面"
+        },
+        {
+          "key": "line_voltage_ab",
+          "name": "AB 线电压",
+          "unit": "kV",
+          "kind": "number",
+          "source": "YQK-9200B说明书.pdf · 印刷第 16 页 §5.10 数据预览（一次值）"
+        },
+        {
+          "key": "zero_sequence_voltage",
+          "name": "零序电压",
+          "unit": "kV",
+          "kind": "number",
+          "source": "YQK-9200B说明书.pdf · 印刷第 16 页 §5.10 数据预览（一次值）"
+        },
+        {
+          "key": "zero_sequence_current",
+          "name": "零序电流",
+          "unit": "A",
+          "kind": "number",
+          "source": "YQK-9200B说明书.pdf · 印刷第 16 页 §5.10 数据预览（一次值）"
+        },
+        {
+          "key": "short_term_voltage_flicker_ab",
+          "name": "AB 线电压短时闪变 Pst",
+          "unit": "",
+          "kind": "number",
+          "source": "YQK-9200B说明书.pdf · 印刷第 16 页 §5.10 数据预览（一次值）"
+        }
+      ],
+      "events": [
+        "电压偏差越限",
+        "谐波越限",
+        "电压暂升",
+        "电压骤降",
+        "电压短时中断",
+        "瞬态过电压",
+        "开关量动作记录"
+      ],
+      "sources": [
+        {
+          "file": "YQK-9200B说明书.pdf",
+          "section": "封面与印刷第 1–3 页 §1 概述、§2 技术参数"
+        },
+        {
+          "file": "YQK-9200B说明书.pdf",
+          "section": "印刷第 4–7 页 §4 产品功能、§5.1 主界面"
+        },
+        {
+          "file": "YQK-9200B说明书.pdf",
+          "section": "印刷第 14–16 页 §5.7 事件记录、§5.10 数据预览"
+        },
+        {
+          "file": "YQK-9200B说明书.pdf",
+          "section": "印刷第 17–18 页 §5.11 产品信息、§6 接口定义及开孔尺寸"
+        }
+      ],
+      "notes": [
+        "事件与指标来自装置功能及主界面，现场可上送的字段、单位倍率和采集地址需与实际版本核对。",
+        "IRIG-B 为对时接口，USB 用于波形导出。",
+        "第 18 页开孔图标注 259 × 162 mm。第 17 页产品信息图沿用 YQK-9200 字样，型号以封面和面板为准，固件版本待核。",
+        "两型号手册已核对的通信协议、技术参数和主要测量页面一致，具体硬件选配和固件差异待与实物核对。"
+      ]
+    },
+    {
+      "id": "YQK-1200",
+      "name": "微机消谐装置",
+      "category": "电网消谐",
+      "description": "面向 35 kV 以下的中性点不接地或经消弧线圈接地系统，监测电压互感器开口三角回路并记录谐振与过电压。",
+      "protocols": [
+        "装置默认事件查询规约"
+      ],
+      "interfaces": [
+        "RS-485"
+      ],
+      "points": [
+        {
+          "key": "open_delta_voltage",
+          "name": "PT 开口三角电压",
+          "unit": "V",
+          "kind": "number",
+          "source": "YQK-1200消谐装置使用说明书.pdf · PDF 第 3 页 第四节 工作原理"
+        },
+        {
+          "key": "open_delta_frequency",
+          "name": "PT 开口三角频率",
+          "unit": "Hz",
+          "kind": "number",
+          "source": "YQK-1200消谐装置使用说明书.pdf · PDF 第 3 页 第四节 工作原理"
+        },
+        {
+          "key": "resonance_amplitude",
+          "name": "谐振记录幅值",
+          "unit": "V",
+          "kind": "number",
+          "source": "YQK-1200消谐装置使用说明书.pdf · PDF 第 6 页 图 11 谐振记录"
+        },
+        {
+          "key": "resonance_frequency",
+          "name": "谐振记录频率",
+          "unit": "Hz",
+          "kind": "number",
+          "source": "YQK-1200消谐装置使用说明书.pdf · PDF 第 6 页 图 11 谐振记录"
+        },
+        {
+          "key": "resonance_count",
+          "name": "谐振总次数",
+          "unit": "次",
+          "kind": "number",
+          "source": "YQK-1200消谐装置使用说明书.pdf · PDF 第 6 页 图 12 谐振次数"
+        },
+        {
+          "key": "run_status",
+          "name": "运行状态",
+          "unit": "",
+          "kind": "state",
+          "source": "YQK-1200消谐装置使用说明书.pdf · PDF 第 2 页 第二节 工作状态指示"
+        }
+      ],
+      "events": [
+        "谐振",
+        "过电压",
+        "过电压消失"
+      ],
+      "sources": [
+        {
+          "file": "YQK-1200消谐装置使用说明书.pdf",
+          "section": "PDF 第 2–3 页 第二节 主要功能和技术参数、第四节 工作原理；第 6–7 页 记录界面及第七节 通讯说明"
+        },
+        {
+          "file": "YQK-1200消谐装置使用说明书.docx",
+          "section": "第二节 主要功能和技术参数、第四节 工作原理、第七节 通讯说明"
+        }
+      ],
+      "notes": [
+        "装置默认规约在第七节另列。连续采样和面板统计可上送的范围待核。"
+      ]
+    },
+    {
+      "id": "YQK-812S",
+      "name": "电源无扰动快速切换装置",
+      "category": "备用电源",
+      "description": "面向石化、煤炭、冶金和建材等工业配电场景，支持电源切换过程的在线监视及异常记录。",
+      "protocols": [
+        "Modbus",
+        "IEC 60870-5-103"
+      ],
+      "interfaces": [
+        "RS-485",
+        "以太网（2 路）",
+        "B 码对时（选配）"
+      ],
+      "points": [
+        {
+          "key": "bus_voltage",
+          "name": "母线电压",
+          "unit": "V",
+          "kind": "number",
+          "source": "YQK-812S电源无扰动快速切换装置技术说明书V3.0.doc · 第一章 §1.2 母线电压跟踪、第二章 §2.1 电压输入"
+        },
+        {
+          "key": "bus_frequency",
+          "name": "母线频率",
+          "unit": "Hz",
+          "kind": "number",
+          "source": "YQK-812S电源无扰动快速切换装置技术说明书V3.0.doc · 第一章 §1.2 母线频率跟踪、第二章 §2.1 频率采集"
+        },
+        {
+          "key": "incoming_current",
+          "name": "进线电流",
+          "unit": "A",
+          "kind": "number",
+          "source": "YQK-812S电源无扰动快速切换装置技术说明书V3.0.doc · 第二章 §2.1 电流输入、第四章 §4.1 功能配置"
+        },
+        {
+          "key": "switch_status",
+          "name": "开关位置",
+          "unit": "",
+          "kind": "state",
+          "source": "YQK-812S电源无扰动快速切换装置技术说明书V3.0.doc · 第四章 主要功能、§4.1 功能配置"
+        },
+        {
+          "key": "transfer_blocked",
+          "name": "切换闭锁状态",
+          "unit": "",
+          "kind": "state",
+          "source": "YQK-812S电源无扰动快速切换装置技术说明书V3.0.doc · 第四章 §4.1 功能配置"
+        }
+      ],
+      "events": [
+        "开关位置异常告警",
+        "切换闭锁告警",
+        "切换过程事件",
+        "自诊断异常记录"
+      ],
+      "sources": [
+        {
+          "file": "YQK-812S电源无扰动快速切换装置技术说明书V3.0.doc",
+          "section": "第一章 §1.1–1.2 适用范围和产品特点；第二章 §2.1 技术参数；第四章 §4.1–4.2 功能配置和切换"
+        }
+      ],
+      "notes": [
+        "技术参数表将 IEC 60870-5-103 列在以太网项，现场通信封装和版本待核。",
+        "B 码对时为选配。"
+      ]
+    },
+    {
+      "id": "YQK3310",
+      "name": "数字式防孤岛保护装置",
+      "category": "继电保护",
+      "description": "用于监测并网点电压、频率及逆功率等异常，面向电站防孤岛保护。",
+      "protocols": [
+        "Modbus"
+      ],
+      "interfaces": [],
+      "points": [
+        {
+          "key": "primary_voltage_a",
+          "name": "一次 A 相电压",
+          "unit": "V",
+          "kind": "number",
+          "source": "YQK3310数字式防孤岛保护装置说明书.doc · 遥测遥信信息表"
+        },
+        {
+          "key": "primary_voltage_ab",
+          "name": "一次 AB 线电压",
+          "unit": "V",
+          "kind": "number",
+          "source": "YQK3310数字式防孤岛保护装置说明书.doc · 遥测遥信信息表"
+        },
+        {
+          "key": "primary_current_a",
+          "name": "一次 A 相电流",
+          "unit": "A",
+          "kind": "number",
+          "source": "YQK3310数字式防孤岛保护装置说明书.doc · 遥测遥信信息表"
+        },
+        {
+          "key": "primary_zero_sequence_current",
+          "name": "一次零序电流",
+          "unit": "A",
+          "kind": "number",
+          "source": "YQK3310数字式防孤岛保护装置说明书.doc · 遥测遥信信息表"
+        },
+        {
+          "key": "primary_active_power_total",
+          "name": "一次总有功功率",
+          "unit": "W",
+          "kind": "number",
+          "source": "YQK3310数字式防孤岛保护装置说明书.doc · 遥测遥信信息表"
+        },
+        {
+          "key": "primary_reactive_power_total",
+          "name": "一次总无功功率",
+          "unit": "var",
+          "kind": "number",
+          "source": "YQK3310数字式防孤岛保护装置说明书.doc · 遥测遥信信息表"
+        },
+        {
+          "key": "primary_apparent_power_total",
+          "name": "一次总视在功率",
+          "unit": "VA",
+          "kind": "number",
+          "source": "YQK3310数字式防孤岛保护装置说明书.doc · 遥测遥信信息表"
+        },
+        {
+          "key": "frequency",
+          "name": "电网频率",
+          "unit": "Hz",
+          "kind": "number",
+          "source": "YQK3310数字式防孤岛保护装置说明书.doc · 遥测遥信信息表"
+        },
+        {
+          "key": "frequency_deviation",
+          "name": "电网频率偏差",
+          "unit": "Hz",
+          "kind": "number",
+          "source": "YQK3310数字式防孤岛保护装置说明书.doc · 遥测遥信信息表"
+        },
+        {
+          "key": "switch_input",
+          "name": "开入状态",
+          "unit": "",
+          "kind": "state",
+          "source": "YQK3310数字式防孤岛保护装置说明书.doc · 遥测遥信信息表"
+        },
+        {
+          "key": "switch_output_status",
+          "name": "开出状态",
+          "unit": "",
+          "kind": "state",
+          "source": "YQK3310数字式防孤岛保护装置说明书.doc · 遥测遥信信息表"
+        }
+      ],
+      "events": [
+        "过电压",
+        "低电压",
+        "频率过高",
+        "频率过低",
+        "逆功率",
+        "频率突变",
+        "外部联跳"
+      ],
+      "sources": [
+        {
+          "file": "YQK3310数字式防孤岛保护装置说明书.doc",
+          "section": "V0.1 封面、第一节 概述、文末「遥测遥信信息表」"
+        }
+      ],
+      "notes": [
+        "遥测遥信信息表使用 Modbus 字段。物理接口、协议变体和固件差异待核。",
+        "事件名称来自装置保护功能配置，现场事件对应关系待核。"
+      ]
+    },
+    {
+      "id": "YQK3510",
+      "name": "电网故障解列装置",
+      "category": "继电保护",
+      "description": "用于监测并网点电压、频率及逆功率等异常，面向电网故障解列保护。",
+      "protocols": [
+        "Modbus"
+      ],
+      "interfaces": [],
+      "points": [
+        {
+          "key": "primary_voltage_a",
+          "name": "一次 A 相电压",
+          "unit": "V",
+          "kind": "number",
+          "source": "YQK3510电网故障解列装置说明书.doc · 遥测遥信信息表"
+        },
+        {
+          "key": "primary_voltage_ab",
+          "name": "一次 AB 线电压",
+          "unit": "V",
+          "kind": "number",
+          "source": "YQK3510电网故障解列装置说明书.doc · 遥测遥信信息表"
+        },
+        {
+          "key": "primary_current_a",
+          "name": "一次 A 相电流",
+          "unit": "A",
+          "kind": "number",
+          "source": "YQK3510电网故障解列装置说明书.doc · 遥测遥信信息表"
+        },
+        {
+          "key": "primary_zero_sequence_current",
+          "name": "一次零序电流",
+          "unit": "A",
+          "kind": "number",
+          "source": "YQK3510电网故障解列装置说明书.doc · 遥测遥信信息表"
+        },
+        {
+          "key": "primary_active_power_total",
+          "name": "一次总有功功率",
+          "unit": "W",
+          "kind": "number",
+          "source": "YQK3510电网故障解列装置说明书.doc · 遥测遥信信息表"
+        },
+        {
+          "key": "primary_reactive_power_total",
+          "name": "一次总无功功率",
+          "unit": "var",
+          "kind": "number",
+          "source": "YQK3510电网故障解列装置说明书.doc · 遥测遥信信息表"
+        },
+        {
+          "key": "primary_apparent_power_total",
+          "name": "一次总视在功率",
+          "unit": "VA",
+          "kind": "number",
+          "source": "YQK3510电网故障解列装置说明书.doc · 遥测遥信信息表"
+        },
+        {
+          "key": "frequency",
+          "name": "电网频率",
+          "unit": "Hz",
+          "kind": "number",
+          "source": "YQK3510电网故障解列装置说明书.doc · 遥测遥信信息表"
+        },
+        {
+          "key": "frequency_deviation",
+          "name": "电网频率偏差",
+          "unit": "Hz",
+          "kind": "number",
+          "source": "YQK3510电网故障解列装置说明书.doc · 遥测遥信信息表"
+        },
+        {
+          "key": "switch_input",
+          "name": "开入状态",
+          "unit": "",
+          "kind": "state",
+          "source": "YQK3510电网故障解列装置说明书.doc · 遥测遥信信息表"
+        },
+        {
+          "key": "switch_output_status",
+          "name": "开出状态",
+          "unit": "",
+          "kind": "state",
+          "source": "YQK3510电网故障解列装置说明书.doc · 遥测遥信信息表"
+        }
+      ],
+      "events": [
+        "过电压",
+        "低电压",
+        "频率过高",
+        "频率过低",
+        "逆功率",
+        "频率突变",
+        "外部联跳"
+      ],
+      "sources": [
+        {
+          "file": "YQK3510电网故障解列装置说明书.doc",
+          "section": "V0.1 封面、第一节 概述、文末「遥测遥信信息表」"
+        }
+      ],
+      "notes": [
+        "遥测遥信信息表使用 Modbus 字段。物理接口、协议变体和固件差异待核。",
+        "事件名称来自装置保护功能配置，现场事件对应关系待核。"
+      ]
+    },
+    {
+      "id": "YQK-5510M3",
+      "name": "智能配电测控终端",
+      "category": "配电测控",
+      "description": "用于配电电气参数与电能质量监测，可在终端查看测量数据、故障记录和后台监控。",
+      "protocols": [
+        "Modbus RTU"
+      ],
+      "interfaces": [
+        "RS-485"
+      ],
+      "points": [
+        {
+          "key": "voltage",
+          "name": "电压幅值",
+          "unit": "V",
+          "kind": "number",
+          "source": "YQK5510M3智能配电测控终端说明书（简易）(1).doc · 正文 §2 技术参数、§5.3 数据预览"
+        },
+        {
+          "key": "current",
+          "name": "电流幅值",
+          "unit": "A",
+          "kind": "number",
+          "source": "YQK5510M3智能配电测控终端说明书（简易）(1).doc · 正文 §2 技术参数、§5.3 数据预览"
+        },
+        {
+          "key": "frequency",
+          "name": "电网频率",
+          "unit": "Hz",
+          "kind": "number",
+          "source": "YQK5510M3智能配电测控终端说明书（简易）(1).doc · 正文 §2 技术参数、§5.3 数据预览"
+        },
+        {
+          "key": "active_power_total",
+          "name": "总有功功率",
+          "unit": "",
+          "kind": "number",
+          "source": "YQK5510M3智能配电测控终端说明书（简易）(1).doc · 正文 §5.3 数据预览"
+        },
+        {
+          "key": "reactive_power_total",
+          "name": "总无功功率",
+          "unit": "",
+          "kind": "number",
+          "source": "YQK5510M3智能配电测控终端说明书（简易）(1).doc · 正文 §5.3 数据预览"
+        },
+        {
+          "key": "power_factor",
+          "name": "功率因数",
+          "unit": "",
+          "kind": "number",
+          "source": "YQK5510M3智能配电测控终端说明书（简易）(1).doc · 正文 §5.3 数据预览"
+        },
+        {
+          "key": "voltage_unbalance",
+          "name": "电压不平衡度",
+          "unit": "%",
+          "kind": "number",
+          "source": "YQK5510M3智能配电测控终端说明书（简易）(1).doc · 正文 §4.2 电压、电流不平衡度"
+        },
+        {
+          "key": "current_unbalance",
+          "name": "电流不平衡度",
+          "unit": "%",
+          "kind": "number",
+          "source": "YQK5510M3智能配电测控终端说明书（简易）(1).doc · 正文 §4.2 电压、电流不平衡度"
+        },
+        {
+          "key": "voltage_thd",
+          "name": "电压总谐波畸变率",
+          "unit": "%",
+          "kind": "number",
+          "source": "YQK5510M3智能配电测控终端说明书（简易）(1).doc · 正文 §4.3 谐波监测、§5.4 数据预览"
+        },
+        {
+          "key": "current_thd",
+          "name": "电流总谐波畸变率",
+          "unit": "%",
+          "kind": "number",
+          "source": "YQK5510M3智能配电测控终端说明书（简易）(1).doc · 正文 §4.3 谐波监测、§5.4 数据预览"
+        },
+        {
+          "key": "switch_input",
+          "name": "开关量输入状态",
+          "unit": "",
+          "kind": "state",
+          "source": "YQK5510M3智能配电测控终端说明书（简易）(1).doc · 正文 §4 产品功能"
+        }
+      ],
+      "events": [
+        "谐波越限",
+        "防孤岛过压",
+        "防孤岛低压",
+        "防孤岛频率过高",
+        "防孤岛频率过低",
+        "防孤岛逆功率",
+        "防孤岛频率突变",
+        "PT 断线",
+        "系统失压"
+      ],
+      "sources": [
+        {
+          "file": "YQK5510M3智能配电测控终端说明书（简易）(1).doc",
+          "section": "封面 V0.1、正文 §1.1–1.2、§2 技术参数、§4 产品功能和 §5.3–5.7 操作界面"
+        }
+      ],
+      "notes": [
+        "简易 V0.1 的适用范围有待填段落，目录和正文部分节名不一致，以正文定位。",
+        "技术参数表列标配 1 路 RS-485，产品特点另列 Modbus RTU 主站和从站用途，具体端口及部署待核。",
+        "功率单位、外接仪表范围及无线测温型号和协议待核。"
+      ]
+    },
+    {
+      "id": "YQK-5001",
+      "name": "微机线路保护装置",
+      "category": "继电保护",
+      "description": "用于 35 kV 及以下架空线路和电缆线路保护，支持故障事件记录。",
+      "protocols": [],
+      "interfaces": [
+        "RS-485"
+      ],
+      "points": [
+        {
+          "key": "phase_current_a",
+          "name": "A 相保护电流",
+          "unit": "A",
+          "kind": "number",
+          "source": "YQK-5000系列微机综合保护测控装置说明书-副本.pdf · PDF 第 15 页 第二章 §5 端子图；第一章 §2 主要技术指标"
+        },
+        {
+          "key": "phase_voltage_a",
+          "name": "A 相电压",
+          "unit": "V",
+          "kind": "number",
+          "source": "YQK-5000系列微机综合保护测控装置说明书-副本.pdf · PDF 第 15 页 第二章 §5 端子图；第一章 §2 主要技术指标"
+        },
+        {
+          "key": "zero_sequence_current",
+          "name": "零序电流",
+          "unit": "A",
+          "kind": "number",
+          "source": "YQK-5000系列微机综合保护测控装置说明书-副本.pdf · PDF 第 15 页 第二章 §5 端子图；第一章 §2 主要技术指标"
+        },
+        {
+          "key": "switch_status",
+          "name": "开关状态",
+          "unit": "",
+          "kind": "state",
+          "source": "YQK-5000系列微机综合保护测控装置说明书-副本.pdf · PDF 第 15 页 第二章 §5 端子图；第一章 §2 主要技术指标"
+        }
+      ],
+      "events": [
+        "过流",
+        "过负荷",
+        "零序过流",
+        "低电压",
+        "过电压",
+        "失压"
+      ],
+      "sources": [
+        {
+          "file": "YQK-5000系列微机综合保护测控装置说明书-副本.pdf",
+          "section": "PDF 第 3–4 页 第一章 系列产品概述、主要技术指标"
+        },
+        {
+          "file": "YQK-5000系列微机综合保护测控装置说明书-副本.pdf",
+          "section": "PDF 第 6 页 第二章 §1–2 适用范围及主要功能；第 15 页 §5 端子图"
+        }
+      ],
+      "notes": [
+        "RS-485 接口可核对，系列说明只提及开放规约，具体协议和远传字段待核。",
+        "测量输入及本地保护类别来自本机功能描述，采集端可读属性及事件映射需核对。"
+      ]
+    },
+    {
+      "id": "YQK-5002",
+      "name": "带备自投微机线路保护装置",
+      "category": "继电保护",
+      "description": "用于 35 kV 及以下线路保护，具备备用电源自投功能及故障记录。",
+      "protocols": [],
+      "interfaces": [
+        "RS-485"
+      ],
+      "points": [
+        {
+          "key": "phase_current_a",
+          "name": "A 相保护电流",
+          "unit": "A",
+          "kind": "number",
+          "source": "YQK-5000系列微机综合保护测控装置说明书-副本.pdf · PDF 第 33 页 第三章 §5 端子图；第一章 §2 主要技术指标"
+        },
+        {
+          "key": "phase_voltage_a",
+          "name": "A 相电压",
+          "unit": "V",
+          "kind": "number",
+          "source": "YQK-5000系列微机综合保护测控装置说明书-副本.pdf · PDF 第 33 页 第三章 §5 端子图；第一章 §2 主要技术指标"
+        },
+        {
+          "key": "zero_sequence_current",
+          "name": "零序电流",
+          "unit": "A",
+          "kind": "number",
+          "source": "YQK-5000系列微机综合保护测控装置说明书-副本.pdf · PDF 第 33 页 第三章 §5 端子图；第一章 §2 主要技术指标"
+        },
+        {
+          "key": "switch_status",
+          "name": "开关状态",
+          "unit": "",
+          "kind": "state",
+          "source": "YQK-5000系列微机综合保护测控装置说明书-副本.pdf · PDF 第 33 页 第三章 §5 端子图；第一章 §2 主要技术指标"
+        },
+        {
+          "key": "backup_switch_status",
+          "name": "备供开关状态",
+          "unit": "",
+          "kind": "state",
+          "source": "YQK-5000系列微机综合保护测控装置说明书-副本.pdf · PDF 第 33 页 第三章 §5 端子图；第一章 §2 主要技术指标"
+        }
+      ],
+      "events": [
+        "过流",
+        "过负荷",
+        "零序过流",
+        "低电压",
+        "过电压",
+        "失压"
+      ],
+      "sources": [
+        {
+          "file": "YQK-5000系列微机综合保护测控装置说明书-副本.pdf",
+          "section": "PDF 第 3–4 页 第一章 系列产品概述、主要技术指标"
+        },
+        {
+          "file": "YQK-5000系列微机综合保护测控装置说明书-副本.pdf",
+          "section": "PDF 第 24 页 第三章 §1–2 适用范围及主要功能；第 33 页 §5 端子图"
+        }
+      ],
+      "notes": [
+        "RS-485 接口可核对，系列说明只提及开放规约，具体协议和远传字段待核。",
+        "测量输入及本地保护类别来自本机功能描述，采集端可读属性及事件映射需核对。"
+      ]
+    },
+    {
+      "id": "YQK-5003",
+      "name": "微机电动机保护装置",
+      "category": "继电保护",
+      "description": "用于 6–10 kV 大中型电动机保护，支持电动机运行异常监测。",
+      "protocols": [],
+      "interfaces": [
+        "RS-485"
+      ],
+      "points": [
+        {
+          "key": "phase_current_a",
+          "name": "A 相保护电流",
+          "unit": "A",
+          "kind": "number",
+          "source": "YQK-5000系列微机综合保护测控装置说明书-副本.pdf · PDF 第 54 页 第四章 §5 端子图；第一章 §2 主要技术指标"
+        },
+        {
+          "key": "zero_sequence_current",
+          "name": "零序电流",
+          "unit": "A",
+          "kind": "number",
+          "source": "YQK-5000系列微机综合保护测控装置说明书-副本.pdf · PDF 第 54 页 第四章 §5 端子图；第一章 §2 主要技术指标"
+        },
+        {
+          "key": "switch_status",
+          "name": "开关状态",
+          "unit": "",
+          "kind": "state",
+          "source": "YQK-5000系列微机综合保护测控装置说明书-副本.pdf · PDF 第 54 页 第四章 §5 端子图；第一章 §2 主要技术指标"
+        }
+      ],
+      "events": [
+        "堵转",
+        "启动时间过长",
+        "过负荷",
+        "负序过流",
+        "零序接地",
+        "PT 断线"
+      ],
+      "sources": [
+        {
+          "file": "YQK-5000系列微机综合保护测控装置说明书-副本.pdf",
+          "section": "PDF 第 3–4 页 第一章 系列产品概述、主要技术指标"
+        },
+        {
+          "file": "YQK-5000系列微机综合保护测控装置说明书-副本.pdf",
+          "section": "PDF 第 45 页 第四章 §1–2 适用范围及主要功能；第 54 页 §5 端子图"
+        }
+      ],
+      "notes": [
+        "RS-485 接口可核对，系列说明只提及开放规约，具体协议和远传字段待核。",
+        "测量输入及本地保护类别来自本机功能描述，采集端可读属性及事件映射需核对。"
+      ]
+    },
+    {
+      "id": "YQK-5004",
+      "name": "微机电动机差动保护装置",
+      "category": "继电保护",
+      "description": "用于电动机的差动保护和 CT 断线告警。",
+      "protocols": [],
+      "interfaces": [
+        "RS-485"
+      ],
+      "points": [
+        {
+          "key": "source_phase_current_a",
+          "name": "电源侧 A 相电流",
+          "unit": "A",
+          "kind": "number",
+          "source": "YQK-5000系列微机综合保护测控装置说明书-副本.pdf · PDF 第 68 页 第五章 §5 端子图；第一章 §2 主要技术指标"
+        },
+        {
+          "key": "neutral_phase_current_a",
+          "name": "中性点侧 A 相电流",
+          "unit": "A",
+          "kind": "number",
+          "source": "YQK-5000系列微机综合保护测控装置说明书-副本.pdf · PDF 第 68 页 第五章 §5 端子图；第一章 §2 主要技术指标"
+        },
+        {
+          "key": "differential_current",
+          "name": "差动电流",
+          "unit": "A",
+          "kind": "number",
+          "source": "YQK-5000系列微机综合保护测控装置说明书-副本.pdf · PDF 第 64–65 页 第五章 §3.1–3.2 差动保护"
+        },
+        {
+          "key": "switch_status",
+          "name": "开关状态",
+          "unit": "",
+          "kind": "state",
+          "source": "YQK-5000系列微机综合保护测控装置说明书-副本.pdf · PDF 第 68 页 第五章 §5 端子图；第一章 §2 主要技术指标"
+        }
+      ],
+      "events": [
+        "差动速断",
+        "比率差动",
+        "CT 断线告警"
+      ],
+      "sources": [
+        {
+          "file": "YQK-5000系列微机综合保护测控装置说明书-副本.pdf",
+          "section": "PDF 第 3–4 页 第一章 系列产品概述、主要技术指标"
+        },
+        {
+          "file": "YQK-5000系列微机综合保护测控装置说明书-副本.pdf",
+          "section": "PDF 第 64 页 第五章 §1–2 适用范围及主要功能；第 68 页 §5 端子图"
+        },
+        {
+          "file": "YQK-5000系列微机综合保护测控装置说明书-副本.pdf",
+          "section": "PDF 第 64–65 页 第五章 §3.1–3.2 差动保护"
+        }
+      ],
+      "notes": [
+        "RS-485 接口可核对，系列说明只提及开放规约，具体协议和远传字段待核。",
+        "测量输入及本地保护类别来自本机功能描述，采集端可读属性及事件映射需核对。",
+        "第五章标题为电动机差动保护，适用范围段落仍出现线路保护表述，实际适用范围待厂家确认。"
+      ]
+    },
+    {
+      "id": "YQK-5005",
+      "name": "微机备用电源自投装置",
+      "category": "备用电源",
+      "description": "适用于多种一次接线方式下的备用电源自投与电源状态监视。",
+      "protocols": [],
+      "interfaces": [
+        "RS-485"
+      ],
+      "points": [
+        {
+          "key": "incoming_current_line_1",
+          "name": "Ⅰ段进线电流",
+          "unit": "A",
+          "kind": "number",
+          "source": "YQK-5000系列微机综合保护测控装置说明书-副本.pdf · PDF 第 82 页 第六章 §5 端子图；第一章 §2 主要技术指标"
+        },
+        {
+          "key": "incoming_current_line_2",
+          "name": "Ⅱ段进线电流",
+          "unit": "A",
+          "kind": "number",
+          "source": "YQK-5000系列微机综合保护测控装置说明书-副本.pdf · PDF 第 82 页 第六章 §5 端子图；第一章 §2 主要技术指标"
+        },
+        {
+          "key": "incoming_voltage_line_1",
+          "name": "Ⅰ段进线电压",
+          "unit": "V",
+          "kind": "number",
+          "source": "YQK-5000系列微机综合保护测控装置说明书-副本.pdf · PDF 第 82 页 第六章 §5 端子图；第一章 §2 主要技术指标"
+        },
+        {
+          "key": "incoming_voltage_line_2",
+          "name": "Ⅱ段进线电压",
+          "unit": "V",
+          "kind": "number",
+          "source": "YQK-5000系列微机综合保护测控装置说明书-副本.pdf · PDF 第 82 页 第六章 §5 端子图；第一章 §2 主要技术指标"
+        },
+        {
+          "key": "breaker_1dl_status",
+          "name": "1DL 开关状态",
+          "unit": "",
+          "kind": "state",
+          "source": "YQK-5000系列微机综合保护测控装置说明书-副本.pdf · PDF 第 82 页 第六章 §5 端子图；第一章 §2 主要技术指标"
+        },
+        {
+          "key": "breaker_2dl_status",
+          "name": "2DL 开关状态",
+          "unit": "",
+          "kind": "state",
+          "source": "YQK-5000系列微机综合保护测控装置说明书-副本.pdf · PDF 第 82 页 第六章 §5 端子图；第一章 §2 主要技术指标"
+        },
+        {
+          "key": "breaker_3dl_status",
+          "name": "3DL 开关状态",
+          "unit": "",
+          "kind": "state",
+          "source": "YQK-5000系列微机综合保护测控装置说明书-副本.pdf · PDF 第 82 页 第六章 §5 端子图；第一章 §2 主要技术指标"
+        }
+      ],
+      "events": [
+        "PT 断线告警",
+        "工作电源失电"
+      ],
+      "sources": [
+        {
+          "file": "YQK-5000系列微机综合保护测控装置说明书-副本.pdf",
+          "section": "PDF 第 3–4 页 第一章 系列产品概述、主要技术指标"
+        },
+        {
+          "file": "YQK-5000系列微机综合保护测控装置说明书-副本.pdf",
+          "section": "PDF 第 72 页 第六章 §1–2 适用范围及主要功能；第 82 页 §5 端子图"
+        }
+      ],
+      "notes": [
+        "RS-485 接口可核对，系列说明只提及开放规约，具体协议和远传字段待核。",
+        "测量输入及本地保护类别来自本机功能描述，采集端可读属性及事件映射需核对。"
+      ]
+    },
+    {
+      "id": "YQK-5006",
+      "name": "带母充保护微机备自投装置",
+      "category": "备用电源",
+      "description": "面向单母线分段接线的母联备自投，具有母联电流测量和母线充电保护。",
+      "protocols": [],
+      "interfaces": [
+        "RS-485"
+      ],
+      "points": [
+        {
+          "key": "bus_coupler_current",
+          "name": "母联电流",
+          "unit": "A",
+          "kind": "number",
+          "source": "YQK-5000系列微机综合保护测控装置说明书-副本.pdf · PDF 第 89 页 第七章 §2 主要功能、PDF 第 95 页 §5 端子图"
+        },
+        {
+          "key": "incoming_voltage_line_1",
+          "name": "1# 进线电压",
+          "unit": "V",
+          "kind": "number",
+          "source": "YQK-5000系列微机综合保护测控装置说明书-副本.pdf · PDF 第 95 页 第七章 §5 端子图；第一章 §2 主要技术指标"
+        },
+        {
+          "key": "incoming_voltage_line_2",
+          "name": "2# 进线电压",
+          "unit": "V",
+          "kind": "number",
+          "source": "YQK-5000系列微机综合保护测控装置说明书-副本.pdf · PDF 第 95 页 第七章 §5 端子图；第一章 §2 主要技术指标"
+        },
+        {
+          "key": "coupler_status",
+          "name": "3DL 母联开关状态",
+          "unit": "",
+          "kind": "state",
+          "source": "YQK-5000系列微机综合保护测控装置说明书-副本.pdf · PDF 第 95 页 第七章 §5 端子图；第一章 §2 主要技术指标"
+        }
+      ],
+      "events": [
+        "母充保护动作",
+        "过流",
+        "过负荷",
+        "PT 断线告警",
+        "工作电源失电"
+      ],
+      "sources": [
+        {
+          "file": "YQK-5000系列微机综合保护测控装置说明书-副本.pdf",
+          "section": "PDF 第 3–4 页 第一章 系列产品概述、主要技术指标"
+        },
+        {
+          "file": "YQK-5000系列微机综合保护测控装置说明书-副本.pdf",
+          "section": "PDF 第 89 页 第七章 §1–2 适用范围及主要功能；第 95 页 §5 端子图"
+        },
+        {
+          "file": "YQK-5000系列微机综合保护测控装置说明书-副本.pdf",
+          "section": "PDF 第 89 页 第七章 §2 主要功能、PDF 第 95 页 §5 端子图"
+        }
+      ],
+      "notes": [
+        "RS-485 接口可核对，系列说明只提及开放规约，具体协议和远传字段待核。",
+        "测量输入及本地保护类别来自本机功能描述，采集端可读属性及事件映射需核对。"
+      ]
+    },
+    {
+      "id": "YQK-5007",
+      "name": "微机电容器保护装置",
+      "category": "继电保护",
+      "description": "用于 35 kV 及以下电容器组的保护和故障记录。",
+      "protocols": [],
+      "interfaces": [
+        "RS-485"
+      ],
+      "points": [
+        {
+          "key": "phase_current_a",
+          "name": "A 相保护电流",
+          "unit": "A",
+          "kind": "number",
+          "source": "YQK-5000系列微机综合保护测控装置说明书-副本.pdf · PDF 第 112 页 第八章 §5 端子图；第一章 §2 主要技术指标"
+        },
+        {
+          "key": "phase_voltage_a",
+          "name": "A 相电压",
+          "unit": "V",
+          "kind": "number",
+          "source": "YQK-5000系列微机综合保护测控装置说明书-副本.pdf · PDF 第 112 页 第八章 §5 端子图；第一章 §2 主要技术指标"
+        },
+        {
+          "key": "zero_sequence_current",
+          "name": "零序电流",
+          "unit": "A",
+          "kind": "number",
+          "source": "YQK-5000系列微机综合保护测控装置说明书-副本.pdf · PDF 第 112 页 第八章 §5 端子图；第一章 §2 主要技术指标"
+        },
+        {
+          "key": "unbalance_voltage",
+          "name": "不平衡电压",
+          "unit": "V",
+          "kind": "number",
+          "source": "YQK-5000系列微机综合保护测控装置说明书-副本.pdf · PDF 第 112 页 第八章 §5 端子图；第一章 §2 主要技术指标"
+        },
+        {
+          "key": "unbalance_current",
+          "name": "不平衡电流",
+          "unit": "A",
+          "kind": "number",
+          "source": "YQK-5000系列微机综合保护测控装置说明书-副本.pdf · PDF 第 112 页 第八章 §5 端子图；第一章 §2 主要技术指标"
+        },
+        {
+          "key": "switch_status",
+          "name": "开关状态",
+          "unit": "",
+          "kind": "state",
+          "source": "YQK-5000系列微机综合保护测控装置说明书-副本.pdf · PDF 第 112 页 第八章 §5 端子图；第一章 §2 主要技术指标"
+        }
+      ],
+      "events": [
+        "过流",
+        "过负荷",
+        "低频",
+        "高频",
+        "不平衡电压",
+        "不平衡电流"
+      ],
+      "sources": [
+        {
+          "file": "YQK-5000系列微机综合保护测控装置说明书-副本.pdf",
+          "section": "PDF 第 3–4 页 第一章 系列产品概述、主要技术指标"
+        },
+        {
+          "file": "YQK-5000系列微机综合保护测控装置说明书-副本.pdf",
+          "section": "PDF 第 105 页 第八章 §1–2 适用范围及主要功能；第 112 页 §5 端子图"
+        }
+      ],
+      "notes": [
+        "RS-485 接口可核对，系列说明只提及开放规约，具体协议和远传字段待核。",
+        "测量输入及本地保护类别来自本机功能描述，采集端可读属性及事件映射需核对。"
+      ]
+    },
+    {
+      "id": "YQK-5008",
+      "name": "微机 PT 保护装置",
+      "category": "继电保护",
+      "description": "适用于 35 kV 及以下双母线或单母线分段的电压互感器保护与母线绝缘监视。",
+      "protocols": [],
+      "interfaces": [
+        "RS-485"
+      ],
+      "points": [
+        {
+          "key": "bus_voltage_section_1",
+          "name": "Ⅰ段母线电压",
+          "unit": "V",
+          "kind": "number",
+          "source": "YQK-5000系列微机综合保护测控装置说明书-副本.pdf · PDF 第 123 页 第九章 §5 端子图；第一章 §2 主要技术指标"
+        },
+        {
+          "key": "bus_voltage_section_2",
+          "name": "Ⅱ段母线电压",
+          "unit": "V",
+          "kind": "number",
+          "source": "YQK-5000系列微机综合保护测控装置说明书-副本.pdf · PDF 第 123 页 第九章 §5 端子图；第一章 §2 主要技术指标"
+        },
+        {
+          "key": "open_delta_voltage",
+          "name": "PT 开口三角电压",
+          "unit": "V",
+          "kind": "number",
+          "source": "YQK-5000系列微机综合保护测控装置说明书-副本.pdf · PDF 第 120 页 第九章 §3.4 母线绝缘监视"
+        },
+        {
+          "key": "section_switch_aux_status",
+          "name": "分段开关辅助接点状态",
+          "unit": "",
+          "kind": "state",
+          "source": "YQK-5000系列微机综合保护测控装置说明书-副本.pdf · PDF 第 123 页 第九章 §5 端子图；第一章 §2 主要技术指标"
+        }
+      ],
+      "events": [
+        "低电压告警",
+        "过电压告警",
+        "母线接地告警",
+        "PT 断线告警"
+      ],
+      "sources": [
+        {
+          "file": "YQK-5000系列微机综合保护测控装置说明书-副本.pdf",
+          "section": "PDF 第 3–4 页 第一章 系列产品概述、主要技术指标"
+        },
+        {
+          "file": "YQK-5000系列微机综合保护测控装置说明书-副本.pdf",
+          "section": "PDF 第 119 页 第九章 §1–2 适用范围及主要功能；第 123 页 §5 端子图"
+        },
+        {
+          "file": "YQK-5000系列微机综合保护测控装置说明书-副本.pdf",
+          "section": "PDF 第 120 页 第九章 §3.4 母线绝缘监视"
+        }
+      ],
+      "notes": [
+        "RS-485 接口可核对，系列说明只提及开放规约，具体协议和远传字段待核。",
+        "测量输入及本地保护类别来自本机功能描述，采集端可读属性及事件映射需核对。"
+      ]
+    },
+    {
+      "id": "YQK-7001",
+      "name": "微机线路变压器保护装置",
+      "category": "继电保护",
+      "description": "面向 35 kV 及以下架空线路、电缆线路和配置相应保护的变压器，支持故障事件查询。",
+      "protocols": [],
+      "interfaces": [
+        "RS-485"
+      ],
+      "points": [
+        {
+          "key": "phase_current_a",
+          "name": "A 相保护电流",
+          "unit": "A",
+          "kind": "number",
+          "source": "7001线路变压器综合保护装置说明书.pdf · 印刷第 10 页 第二章 §5 端子图；第 1 页 第一章 §2 主要技术指标"
+        },
+        {
+          "key": "phase_voltage_a",
+          "name": "A 相电压",
+          "unit": "V",
+          "kind": "number",
+          "source": "7001线路变压器综合保护装置说明书.pdf · 印刷第 10 页 第二章 §5 端子图；第 1 页 第一章 §2 主要技术指标"
+        },
+        {
+          "key": "zero_sequence_current",
+          "name": "零序电流",
+          "unit": "A",
+          "kind": "number",
+          "source": "7001线路变压器综合保护装置说明书.pdf · 印刷第 10 页 第二章 §5 端子图；第 1 页 第一章 §2 主要技术指标"
+        },
+        {
+          "key": "zero_sequence_voltage",
+          "name": "零序电压",
+          "unit": "V",
+          "kind": "number",
+          "source": "7001线路变压器综合保护装置说明书.pdf · 印刷第 10 页 第二章 §5 端子图；第 1 页 第一章 §2 主要技术指标"
+        },
+        {
+          "key": "circuit_breaker_status",
+          "name": "断路器状态",
+          "unit": "",
+          "kind": "state",
+          "source": "7001线路变压器综合保护装置说明书.pdf · 印刷第 10 页 第二章 §5 端子图；第 1 页 第一章 §2 主要技术指标"
+        }
+      ],
+      "events": [
+        "过流",
+        "过负荷",
+        "零序过流",
+        "低电压",
+        "过电压",
+        "轻瓦斯告警",
+        "高温告警"
+      ],
+      "sources": [
+        {
+          "file": "7001线路变压器综合保护装置说明书.pdf",
+          "section": "印刷第 1 页 第一章 §2 主要技术指标、印刷第 3–4 页 第二章 §1–2 型号、适用范围及主要功能"
+        },
+        {
+          "file": "7001线路变压器综合保护装置说明书.pdf",
+          "section": "印刷第 10 页 第二章 §5 端子图"
+        }
+      ],
+      "notes": [
+        "型号取自第二章，文件名省略 YQK 前缀。",
+        "RS-485 可核对，协议名称和远传数据映射待核。"
+      ]
+    }
+  ]
+}

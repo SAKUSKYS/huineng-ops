@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>客户服务工单 · 汇能智能</title>
+  <link rel="stylesheet" href="customer.css">
+  <link rel="stylesheet" href="tickets.css">
+  <link rel="stylesheet" href="reference.css">
+  <link rel="stylesheet" href="select-enhancer.css">
+  <link rel="stylesheet" href="site-controls.css">
+</head>
+<body>
+  <a class="skip" href="#tickets">跳到工单内容</a>
+  <header id="ticket-bar" class="service-bar" hidden>
+    <div class="brand"><strong>汇能智能</strong><small>客户服务</small></div>
+    <a id="ticket-return" class="button ticket-nav-button" hidden>返回我的服务</a>
+  </header>
+  <main id="tickets" class="workspace ticket-workspace" tabindex="-1">
+    <h1>客户服务工单</h1>
+    <p class="quiet" role="status">正在读取本机工单…</p>
+  </main>
+  <script type="module" src="tickets.js"></script>
+  <script type="module" src="site-controls.js"></script>
+</body>
+</html>
