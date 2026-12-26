@@ -155,7 +155,7 @@ export async function saveInventory({ expectedRevision, customerId, kind, input,
     if (!view.customer) throw new Error('请选择有效的客户。')
     result = update[kind](state, view, input, catalogue)
     appendAudit(state, { kind: 'inventory', customer: customerId, action: (input.id ? '更新' : '新增') + nodeNames[kind],
-      outcome: '演示已记录', description: result.name + ' · ' + result.id })
+      outcome: '本机已记录', description: result.name + ' · ' + result.id })
   })
   return result
 }

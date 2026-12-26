@@ -68,7 +68,7 @@ try {
     assert.equal(await main.locator('[data-ticket-filter=customer]').inputValue(),id)
   }
   await visit('sla?customer=HN-PV')
-  await link('查看时效样例')
+  await link('全部客户时效')
   await link('返回工单时效')
   await main.getByText('核对逆变器功率').waitFor()
   assert.equal(await main.locator('[data-sla-filter=customer]').inputValue(),'HN-PV')

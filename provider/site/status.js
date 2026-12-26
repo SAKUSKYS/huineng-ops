@@ -80,7 +80,7 @@ function serviceRow(s, selected) {
   const fresh = s.status !== 'unknown'
   const summary = fresh && s.summary
   const tenant = s.tenantName || s.tenantId
-  const subtitle = summary ? `${count(summary.sites)} 站 · ${count(summary.devices)} 台${summary.simulated ? ' · 模拟' : ''}` : ''
+  const subtitle = summary ? `${count(summary.sites)} 站 · ${count(summary.devices)} 台${summary.simulated ? ' · 网关生成' : ''}` : ''
   const uptime = s.samples24h > 0 && Number.isFinite(s.uptime24h) ? s.uptime24h.toFixed(2) + '%' : '—'
   return `<button class="ss-row" data-instance="${escape(s.id)}" aria-pressed="${selected}" aria-controls="ss-detail">
     <span class="ss-instance">${icon(s.role)}<span><strong>${escape(s.name)}</strong>
@@ -121,9 +121,9 @@ function hierarchy(visible, active) {
     const fresh = s.status !== 'unknown' && s.status !== 'down'
     const data = fresh && s.summary
     let summary = escape(fresh ? s.message : s.state)
-    if (s.role === 'gateway') summary = (s.mode === 'ingest' ? '设备上报' : '网关仿真') + ' → ' + escape(s.customerId)
+    if (s.role === 'gateway') summary = (s.mode === 'ingest' ? '设备上报' : '网关生成') + ' → ' + escape(s.customerId)
     if (s.role === 'customer') {
-      summary = data ? `站点 ${metric(data.sites)}　设备 ${metric(data.devices)}　在线 ${metric(data.onlineDevices)}${data.simulated ? ' · 模拟' : ''}` :
+      summary = data ? `站点 ${metric(data.sites)}　设备 ${metric(data.devices)}　在线 ${metric(data.onlineDevices)}${data.simulated ? ' · 网关生成' : ''}` :
         '站点与设备 · ' + (fresh ? '未提供' : '暂无有效采样')
     }
     return `<button class="ss-node" data-instance="${escape(s.id)}" aria-controls="ss-detail" aria-pressed="${active === s}">
@@ -165,7 +165,7 @@ function details(s, managed) {
     ${facts([['运行时长', duration(fresh ? s.uptimeSeconds : null)], ['连续失败', count(fresh ? s.consecutiveFailures : null)],
       ['上次正常', time(s.lastSuccessAt)], ['24h 平均响应', latency(s.avgLatency24h)],
       ['24h 采样', count(s.samples24h)], ['最后采样', time(s.checkedAt)]])}
-    ${summary ? `<div class="ss-assets"><strong>站点与设备</strong><span>${summary.simulated ? '模拟采集' : '采集数据'} · ${summary.simulated && summary.lastSampleAt == null ? '暂无采样' : time(summary.lastSampleAt)}</span></div>
+    ${summary ? `<div class="ss-assets"><strong>站点与设备</strong><span>${summary.simulated ? '网关生成' : '采集数据'} · ${summary.simulated && summary.lastSampleAt == null ? '暂无采样' : time(summary.lastSampleAt)}</span></div>
       ${facts([['站点', metric(summary.sites)], ['设备', metric(summary.devices)], ['在线设备', metric(summary.onlineDevices)]])}` :
         s.role === 'customer' ? '<p class="ss-description">站点与设备 · ' + (fresh && s.status !== 'down' ? '未提供' : '暂无有效采样') + '</p>' : ''}
     ${dependencies.length ? '<div class="ss-deps">' + dependencies.map(c => `<div><strong>${components[c.key]}</strong>

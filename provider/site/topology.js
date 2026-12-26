@@ -31,7 +31,7 @@ const time = (value, full = false) => {
 const port = value => Number.isInteger(value) && value > 0 && value <= 65535
 const here = site => site.connection === 'local'
 const source = site => here(site) ? '本机' : '远程'
-const mode = gateway => gateway.mode === 'ingest' ? '设备接入' : '网关仿真'
+const mode = gateway => gateway.mode === 'ingest' ? '设备接入' : '网关生成'
 const unconfirmed = site => !here(site) && ['pending', 'offline'].includes(site.linkStatus)
 const mark = (state, prefix = '') => {
   const value = Object.hasOwn(states, state) || Object.hasOwn(links, state) ? state : 'unknown'

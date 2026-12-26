@@ -4,12 +4,14 @@ from http.client import HTTPException
 import json
 import mimetypes
 from pathlib import Path
+import sqlite3
 import time
 from urllib.parse import unquote
 
 import service_health as health
 from api_catalog import ApiUsage, CATALOG, catalog
 from .architecture import ASSETS, STATUS
+from . import notification_templates as templates
 from .topology import Topology
 from site_link import PATH as HEARTBEAT
 
@@ -22,7 +24,7 @@ CHECK = STATUS + "/check"
 ARCHITECTURE = "/api/architecture"
 TOPOLOGY = "/api/topology"
 ROUTES = {CATALOG: "GET", "/api/health": "GET", "/api/service-health": "GET", STATUS: "GET", CHECK: "POST", ARCHITECTURE: "GET",
-          TOPOLOGY: "GET", HEARTBEAT: "POST"}
+          TOPOLOGY: "GET", HEARTBEAT: "POST", **templates.METHODS}
 LIMIT = 2 * 1024 * 1024
 TIMEOUT = 8
 
@@ -71,6 +73,8 @@ class Handler(health.LocalHandler):
             return self.json(404, {"error": "接口不存在。"})
         if self.command != method:
             return self.json(405, {"error": "请求方法不受支持。"}, allow=method)
+        if self.path in templates.METHODS:
+            return self.notification_templates()
         if self.path == HEARTBEAT:
             # Only this POST path may be forwarded by a dedicated HTTPS ingress.
             # The existing loopback host/origin validation remains mandatory.
@@ -103,6 +107,36 @@ class Handler(health.LocalHandler):
                 return self.json(503, {"error": "主平台尚未加载部署清单。"})
             return self.json(200, self.server.architecture.snapshot())
         self.proxy_monitor()
+
+    def notification_templates(self):
+        library = self.server.template_library
+        lengths = self.headers.get_all("Content-Length", [])
+        if "Transfer-Encoding" in self.headers or "Content-Encoding" in self.headers:
+            return self.json(400, {"error": "请求编码无效。"})
+        try:
+            if self.command == "GET":
+                if lengths not in ([], ["0"]):
+                    return self.json(400, {"error": "读取模板时不接受请求体。"})
+                return self.json(200, library.snapshot(published_only=self.path == templates.PUBLISHED))
+            # local_request already validated the single Host and Origin values.
+            # A missing Origin is acceptable for local GET consumers only.
+            if "Origin" not in self.headers or self.headers.get_all("X-Template-Editor", []) != ["1"]:
+                return self.json(403, {"error": "请在服务平台内编辑模板。"})
+            if (len(lengths) != 1 or not lengths[0].isascii() or not lengths[0].isdigit()
+                    or len(lengths[0]) > 6 or not 0 < int(lengths[0]) <= templates.MAX_BODY
+                    or len(self.headers.get_all("Content-Type", [])) != 1
+                    or self.headers.get_content_type() != "application/json"):
+                return self.json(400, {"error": "请提交不超过 32 KiB 的 JSON 请求。"})
+            raw = self.rfile.read(int(lengths[0]))
+            if len(raw) != int(lengths[0]):
+                return self.json(400, {"error": "请求体不完整。"})
+            return self.json(200, library.update(self.path, templates.decode_request(raw)))
+        except templates.Conflict as exc:
+            return self.json(409, {"error": str(exc)})
+        except ValueError as exc:
+            return self.json(400, {"error": str(exc)})
+        except (OSError, sqlite3.Error):
+            return self.json(503, {"error": "通知模板存储暂不可用。"})
 
     def proxy_monitor(self):
         # No forwarded request headers, cookies, URL parameters, redirects or environment proxies.
@@ -161,7 +195,7 @@ class ProviderServer(health.LocalServer):
         return self.site == SITE and ARCHIVE.is_file() and ARCHIVE.resolve() == ARCHIVE
 
     def __init__(self, port, monitor_port, *, instance_id="provider", site=SITE, architecture=None,
-                 topology_config=None, topology_projects=None):
+                 topology_config=None, topology_projects=None, template_db=None):
         if not 0 <= port <= 65535 or not 1 <= monitor_port <= 65535 or port == monitor_port:
             raise ValueError("请为主平台与监测服务指定不同的有效端口。")
         self.instance_id = health.validate_instance_id(instance_id)
@@ -174,6 +208,10 @@ class ProviderServer(health.LocalServer):
                                   and type(t.port) is int and 1 <= t.port <= 65535), None) if architecture else None
         self.topology = Topology(architecture, topology_config, topology_projects) if architecture else None
         self.site = Path(site).resolve()
+        template_db = Path(template_db or SITE.parents[1] / "data" / self.instance_id / "notification-templates.sqlite3").resolve()
+        if template_db.is_relative_to(self.site) or template_db.is_relative_to(SITE):
+            raise ValueError("通知模板库不能放在站点公开目录。")
+        self.template_library = templates.TemplateLibrary(template_db)
         self.started = time.monotonic()
         super().__init__((HOST, port), Handler)
         if self.server_port == monitor_port:

@@ -66,7 +66,7 @@ export function demoState(now = Date.now()) {
     audit: [
       { id: 'SR-103', kind: 'assistance', customer: 'HN-2401', action: '收到协助申请', outcome: '待客户批准', actor: '客户 · 沈工', time: '2026-12-16 12:08', description: '申请检查西区配电房的通知接收范围。' },
       { id: 'SR-102', kind: 'assistance', customer: 'HN-2402', action: '客户批准协助', outcome: '已批准', actor: '客户 · 程工', time: '2026-12-16 11:46', description: '一号动力站 · 告警通知策略草稿 · 15 分钟权限。' },
-      { id: 'SR-101', kind: 'authorization', customer: 'HN-2405', action: '续期用能分析', outcome: '模拟已生效', actor: OPERATOR, time: '2026-12-15 16:48', description: '服务有效期更新至 2026-12-28。' },
+      { id: 'SR-101', kind: 'authorization', customer: 'HN-2405', action: '续期用能分析', outcome: '本机已生效', actor: OPERATOR, time: '2026-12-15 16:48', description: '服务有效期更新至 2026-12-28。' },
     ],
   }
 }

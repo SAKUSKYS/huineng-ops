@@ -128,7 +128,7 @@ try {
   assert.equal(await rows.count(), 1)
   await link(rows, '管理授权').click()
   const form = provider.locator('#authorization-form')
-  await form.getByText('本机演示站的数据分析和电能质量随授权联动。告警运维和图形配置仅登记，原有功能照常使用。').waitFor()
+  await form.getByText('本机站点的数据分析和电能质量随授权联动。告警运维和图形配置仅登记，原有功能照常使用。').waitFor()
   assert.equal(await link(provider.locator('.authorization-links'),'站点版本').getAttribute('href'),'#/releases?customer=LOCAL-PARK')
   await provider.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
   await shot(provider, 'edit-390')

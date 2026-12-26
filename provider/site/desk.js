@@ -165,7 +165,7 @@ export function mountDesk(root, { state, icon, customerStation, localSites }) {
       const access = direct ? external(site.port,'','进入客户平台',icon) +
         (customer ? external(site.port,'#/display','值守屏',icon) : action(info,'运行详情')) : action(info,'查看拓扑')
       const sample = hasData ? stamp(site.lastSampleAt) : '—'
-      const mode = [...new Set(group.map(g => g.mode === 'simulation' ? '仿真' : g.mode === 'ingest' ? '设备接入' : ''))].join('、')
+      const mode = [...new Set(group.map(g => g.mode === 'simulation' ? '网关生成' : g.mode === 'ingest' ? '设备接入' : ''))].join('、')
       const version = site.release ? 'v' + site.release : '—'
       const range = hasData && site.devices > 0 ? '<span class="device-track"><i style="width:' +
         Math.min(100,Math.max(0,100*site.onlineDevices/site.devices)) + '%"></i></span>' : ''
@@ -249,7 +249,7 @@ export function installFinder({ icon, nav, groups, url, route, scopedPages, loca
     const target = page === 'ticket' ? 'tickets' : scopedPages.includes(page) ? page : 'customer'
     const names = customers().filter(c => !switching || !runtime || isLocalCustomer(c.id)).map(c => ({
       name:c.name, context:(isLocalCustomer(c.id) ? '本机站点' : '客户档案') + ' · ' + c.id,
-      extra:c.id === 'LOCAL-PARK' ? '综合企业演示站 园区' : '',
+      extra:c.id === 'LOCAL-PARK' ? '综合能源管理站 园区' : '',
       path:switching && runtime ? url(page,{instance:localSites.find(s => s.id === c.id).instance}) :
         switching && target !== 'customer' ? url(target,{ customer:c.id }) : url('customer',{id:c.id}),
       current:switching && c.id === currentId
@@ -261,7 +261,7 @@ export function installFinder({ icon, nav, groups, url, route, scopedPages, loca
         path:url(id, scoped ? {customer:owner.id} : managed ? {instance:local.instance} : {}) }
     })
     pages.push(...externalPages)
-    pages.push({name:'新建演示客户',extra:'新增 开通 创建',context:'演示档案',path:url('provision')})
+    pages.push({name:'新建客户',extra:'新增 开通 创建',context:'本机档案',path:url('provision')})
     const groupsToSearch = switching ? [['切换客户',names]] : [['客户',names],['功能',pages]]
     dialog.innerHTML = '<div class="desk-query">' + icon('search') +
       '<input type="search" autocomplete="off" aria-label="搜索" placeholder="' + (switching ? '搜索客户名称或编号' : '输入客户、编号或功能') +

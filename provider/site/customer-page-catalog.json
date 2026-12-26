@@ -57,7 +57,7 @@
     { "id": "platform-authorization", "displayName": "平台授权", "group": "system" },
     { "id": "account", "displayName": "个人账号", "group": "system", "legacy": true },
     { "id": "editor", "displayName": "组态工作台", "group": "diagrams" },
-    { "id": "example", "displayName": "示例图", "group": "diagrams" }
+    { "id": "example", "displayName": "图纸模板", "group": "diagrams" }
   ],
   "templates": [
     { "id": "complete", "name": "整站全功能", "description": "显示全部目录，页面权限仍由该站授权决定。", "routeIds": null },

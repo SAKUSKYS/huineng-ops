@@ -35,7 +35,7 @@ const formOpen = (mode, revision, extras = '') => '<form class="panel provision-
 const customerFields = customer => field('企业名称', 'name', customer.name, 64) + field('地区', 'city', customer.city, 40) +
   field('负责人（可选）', 'owner', customer.owner, 40, true)
 const audit = (draft, customer, action, description, detail) =>
-  appendAudit(draft, { kind: 'provisioning', customer, action, outcome: '模拟已记录', description, detail })
+  appendAudit(draft, { kind: 'provisioning', customer, action, outcome: '本机已记录', description, detail })
 const equal = (prior, next) => JSON.stringify(prior) === JSON.stringify(next)
 
 function nextCustomerId(clients) {
@@ -143,9 +143,9 @@ function stationRows(customer) {
 
 function newView(state) {
   const plan = state.plans[0]
-  if (!plan) return pageHeader('新建演示客户', '先建立服务套餐模板，再继续开通。', outlinedLink('plans', {}, '查看套餐'))
+  if (!plan) return pageHeader('新建客户', '先建立服务套餐模板，再继续开通。', outlinedLink('plans', {}, '查看套餐'))
   const until = dateAfter(plan.days)
-  return '<div class="provision-area">' + pageHeader('新建演示客户', '仅在当前浏览器登记档案，不会部署客户站或创建登录账号。', outlinedLink('customers', {}, '返回客户清单')) +
+  return '<div class="provision-area">' + pageHeader('新建客户', '仅在当前浏览器登记档案，不会部署客户站或创建登录账号。', outlinedLink('customers', {}, '返回客户清单')) +
     '<div class="provision-layout">' + formOpen('create', state.revision) +
     panelHeader('客户与首站') +
     '<div class="provision-body"><div class="provision-fields">' + customerFields({}) +
@@ -156,7 +156,7 @@ function newView(state) {
     panelHeader('登记预览') + '<div class="provision-summary" data-provision-summary>' + facts([
       ['企业名称',''],['首站名称',''],
       ['服务套餐', plan.name], ['开通模块', moduleLabel(plan.capabilities)], ['有效期至', until], ['首站状态', '待接入'],
-    ]) + '</div><p class="provision-note">确认后将生成唯一编号，可在演示档案中维护站点、管理授权或练习协助审批。</p>' +
+    ]) + '</div><p class="provision-note">确认后将生成唯一编号，可在本机档案中维护站点、管理授权或发起协助审批。</p>' +
     '</aside></div></div>'
 }
 
@@ -178,7 +178,7 @@ function sitesView(state, params) {
   const stations = '<section class="panel provision-stations">' + panelHeader('纳管站点', customer.sites.length + ' 个站点',
     editStation ? '' : outlinedLink('sites', { customer: customer.id, site: 'new' }, '新增站点')) +
     stationEditor + stationRows(customer) + '</section>'
-  return '<div class="provision-area">' + pageHeader(customer.name, customer.id + ' · 演示档案，仅保存在当前浏览器', back) +
+  return '<div class="provision-area">' + pageHeader(customer.name, customer.id + ' · 本机档案，仅保存在当前浏览器', back) +
     '<div class="provision-maintenance">' + stations + formOpen('profile', state.revision, customerAttribute) + panelHeader('平台资料') +
     '<div class="provision-body"><div class="provision-fields">' + customerFields(customer) + '</div>' + formError + '</div>' +
     actions('保存资料', '') + '</form>' +
@@ -257,12 +257,12 @@ export function createProvisioning({ getState, commit, go, notice, openDialog })
     const plan = state.plans.find(item => item.id === authorization.planId)
     requireUniqueClient(state, info.name)
     openDialog({
-      title: '确认开通演示客户', subtitle: info.name,
+      title: '确认开通客户', subtitle: info.name,
       content: facts([
         ['企业名称', info.name], ['地区', info.city], ['负责人', info.owner], ['首站名称', firstStation],
         ['首站状态', '待接入'], ['服务套餐', packageLabel(plan, authorization.capabilities)],
         ['开通模块', moduleLabel(authorization.capabilities)], ['有效期至', authorization.until],
-      ]) + '<p class="provision-note">此操作只创建浏览器内的演示档案，不会部署系统。</p>',
+      ]) + '<p class="provision-note">此操作只创建浏览器内的本机档案，不会部署系统。</p>',
       confirm: '确认开通',
       action: async () => {
         let customerId
@@ -281,7 +281,7 @@ export function createProvisioning({ getState, commit, go, notice, openDialog })
           ])
         })
         go('customer', { id: customerId, scope:'demo' })
-        notice('演示客户已登记。')
+        notice('客户已登记。')
       },
     })
   }
@@ -367,7 +367,7 @@ export function createProvisioning({ getState, commit, go, notice, openDialog })
     clearError(form)
     const state = getState()
     const revision = Number(form.dataset.revision)
-    if (revision !== state.revision) return showError(form, validation('演示数据已更新，请先载入最新内容。'))
+    if (revision !== state.revision) return showError(form, validation('本机记录已更新，请先载入最新内容。'))
     const mode = form.dataset.provisionForm
     const data = new FormData(form)
     const customer = state.clients.find(item => item.id === form.dataset.customer)

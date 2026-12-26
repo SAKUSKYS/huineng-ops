@@ -28,7 +28,7 @@ const decisions = {
   'approve-request': { title: '同意协助申请', button: '确认同意', decision: 'approve', success: '已同意协助申请。' },
   'reject-request': { title: '拒绝协助申请', button: '确认拒绝', decision: 'reject', success: '已拒绝协助申请。' },
   'revoke-request': { title: '撤销协助授权', button: '确认撤销', decision: 'revoke', success: '已撤销协助授权。' },
-  'approve-proposal': { title: '确认配置生效', button: '确认生效', decision: 'approve', proposal: true, success: '演示配置已更新。' },
+  'approve-proposal': { title: '确认配置生效', button: '确认生效', decision: 'approve', proposal: true, success: '本机配置已更新。' },
   'reject-proposal': { title: '退回配置草稿', button: '退回草稿', decision: 'reject', proposal: true, commentRequired: true, success: '已退回草稿。' },
 }
 
@@ -161,7 +161,7 @@ function render(next) {
   if (!customer) {
     identity.hidden = true
     identity.replaceChildren()
-    main.innerHTML = `<header class="service-heading"><div><h1>找不到演示客户</h1><p class="service-subtitle">${customerId ? '此客户编号没有对应的演示服务。' : '链接缺少客户编号。'}请使用收到的完整链接访问。</p></div></header>`
+    main.innerHTML = `<header class="service-heading"><div><h1>找不到客户</h1><p class="service-subtitle">${customerId ? '此客户编号没有对应的客户服务。' : '链接缺少客户编号。'}请使用收到的完整链接访问。</p></div></header>`
     return
   }
 
@@ -175,7 +175,7 @@ function render(next) {
   main.innerHTML = `<header class="service-heading"><div><h1>我的服务</h1><p class="service-subtitle">${html(customer.name)}${customer.city ? ` · ${html(customer.city)}` : ''}</p></div><div class="controls"><span class="reference">${html(customer.id)}</span><a class="button ticket-nav-button" href="${html(helpHref)}">自助帮助</a><a class="button primary ticket-nav-button" href="${html(ticketHref)}">客户服务工单</a></div></header>
     <dl class="summary" aria-label="平台服务概况"><div><dt>服务版本</dt><dd>V${html(customer.version)}</dd></div><div><dt>授权到期</dt><dd>${html(customer.until ?? '—')}${updated ? ' <small class="status closed">已到期</small>' : ''}</dd></div><div><dt>站点数</dt><dd>${customer.sites.length} 个</dd></div></dl>
     <div class="layout"><div class="column">${assistance(view)}${proposals(view)}</div><div class="column">${customerInfo(customer)}</div>${records(view)}</div>
-    <p class="body-note footer-note">同意、撤销或确认配置仅更新此浏览器内的演示状态。</p>`
+    <p class="body-note footer-note">同意、撤销或确认配置仅更新此浏览器内的服务状态。</p>`
 
   for (const record of main.querySelectorAll('details[data-record]')) record.open = expanded.has(record.dataset.record)
   if (activeRequest && activeDecision && !dialog.open) {

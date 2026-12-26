@@ -27,7 +27,7 @@ const input = (label, name, value, length, required = true) =>
 const search = (label, id, value, hint) => '<label class="inventory-search">' + label +
   '<input type="search" id="' + id + '" value="' + text(value) + '" placeholder="' + hint + '" maxlength="100" autocomplete="off"></label>'
 const areaList = (view, siteId) => view.areas.filter(area => area.siteId === siteId)
-const siteStatus = site => site.id === LOCAL_PARK_PRIMARY_SITE ? '园区仿真档案' : '站点档案'
+const siteStatus = site => site.id === LOCAL_PARK_PRIMARY_SITE ? '园区设备档案' : '站点档案'
 const inCatalogue = (catalogue, id) => catalogue?.models.find(model => model.id === id)
 const facts = items => '<dl class="inventory-facts">' + items.map(([label, value]) => row(label, value)).join('') + '</dl>'
 
@@ -146,7 +146,7 @@ function deviceRows(view, catalogue, query) {
         '</a><small>' + text(device.code) + '</small></th><td>' + text(area?.name ?? '未分配') + '</td><td>' +
         text(device.role === 'gateway' ? '通用档案' : device.modelId) + (model ? '<small>' + text(model.name) + '</small>' : '') + '</td><td>' + text(roleNames[device.role] ?? '设备') +
         (gateway ? '<small>' + text(gateway.name) + '</small>' : '') + '</td><td><span class="chip muted">' +
-        (device.telemetryDeviceCode ? '仿真摘要已关联' : '仅工程档案') + '</span></td></tr>'
+        (device.telemetryDeviceCode ? '网关摘要已关联' : '仅工程档案') + '</span></td></tr>'
     }).join('') + '</tbody></table></div>'
 }
 
@@ -372,7 +372,7 @@ function mountLiveInventory(panel) {
       const { inventory } = station
       devices = current.devices
       if (!devices.length) return clear('当前实例尚未上报设备。')
-      const modes = [...new Set(gateways.map(g => g.mode === 'simulation' ? '网关仿真' : '设备接入'))]
+      const modes = [...new Set(gateways.map(g => g.mode === 'simulation' ? '网关生成' : '设备接入'))]
       const source = (customerId ? '' : station.name + ' · ') + (modes.join('、') || '客户上报') +
         (gateways.length > 1 ? ' · ' + gateways.length + ' 个网关' : '')
       const points = devices.reduce((sum, row) => sum + row.device.points.length, 0)

@@ -10,6 +10,7 @@ import { createAuthorization } from './authorization-page.js'
 import { authorizedCustomers, authorizationPlanLabel, authorizationStatuses, authorizationTerms, quotaLabel } from './authorization-state.js'
 import { mountStatus } from './status.js'
 import { mountDesk, mountReleases, installFinder, siteGateways } from './desk.js'
+import { mountNotificationTemplates } from './notification-templates.js'
 
 const roots = {
   sidebar: document.querySelector('#sidebar'),
@@ -57,6 +58,7 @@ const managed = monitoring?.dataset.architecture === 'enabled'
 const topology = managed && monitoring.dataset.topology === 'enabled'
 const home = topology ? 'desk' : managed ? 'architecture' : 'overview'
 const runtimePages = [
+  ...(monitoring ? [['notification-templates', '通知模板', 'bell']] : []),
   ...(topology ? [['topology', '实时拓扑', 'topology']] : []),
   ...(managed ? [['architecture', '平台架构', 'architecture'],
     ['gateway-points', '网关与点表', 'network']] : []),
@@ -86,7 +88,7 @@ const externalPages = [
 ].filter(Boolean)
 const groups = [
   ['运行监测', [home, 'topology', 'service-status', 'releases', 'api']],
-  ['客户服务', ['customers', 'tickets', 'authorization']],
+  ['客户服务', ['customers', 'tickets', 'authorization', 'notification-templates']],
   ['更多工具', ['gateway-points', 'inventory', 'records', 'sla', 'assistance', 'architecture', 'product-models', 'knowledge', 'overview'].filter(id => id !== home)],
 ]
 const localSites = [18731,18741,18751,18761].map((port,i) => ({ port, instance:['customer','room','solar','storage'][i], id: localCustomerForOrigin('http://127.0.0.1:' + port) }))
@@ -204,8 +206,8 @@ function sidebar(active) {
   roots.sidebar.innerHTML = '<a href="' + url(home) + '" class="brand" aria-label="汇能智能 · 服务方主平台"><span><strong>汇能智能</strong>' +
     '<small>服务方主平台</small></span></a><div class="nav-body"><nav>' + sections + '</nav></div>' +
     (active !== 'overview' ? '' :
-      '<div class="sidebar-foot"><button type="button" class="reset" aria-label="重置演示数据" data-action="reset">' +
-      icon('refresh', 14) + '<span>重置演示数据</span></button></div>')
+      '<div class="sidebar-foot"><button type="button" class="reset" aria-label="重置本机档案" data-action="reset">' +
+      icon('refresh', 14) + '<span>重置本机档案</span></button></div>')
   document.body.classList.toggle('drawer-open', drawerOpen)
   const scroller = roots.sidebar.querySelector('.nav-body')
   scroller.scrollTop = previous
@@ -223,13 +225,13 @@ function topbar(active, subpage) {
   const title = active === 'desk' ? '<strong>运行监测</strong>' : overview ? '<h1 class="topbar-title">服务总览</h1>' + statusLink :
     '<span>' + groups.find(([, ids]) => ids.includes(active))?.[0] + '</span>' + icon('chevron', 12) + '<strong>' + label + '</strong>' +
       (subpage ? icon('chevron', 12) + '<strong>' + escape(subpage) + '</strong>' : '')
-  const snapshot = overview ? '<span class="snapshot">' + icon('clock', 15) + '演示快照 <b>12/16 12:30</b></span>' : ''
+  const snapshot = overview ? '<span class="snapshot">' + icon('clock', 15) + '档案快照 <b>12/16 12:30</b></span>' : ''
   roots.topbar.innerHTML = '<div class="breadcrumbs"><button class="icon-button mobile-menu" type="button" aria-label="切换导航" aria-expanded="' +
     drawerOpen + '" aria-controls="sidebar" data-action="menu">' + icon('menu') + '</button>' + title +
     '</div><div class="desk-head-actions"><span data-managed-customer></span>' +
     '<button class="desk-find" type="button" aria-label="搜索客户或功能" data-finder>' + icon('search',16) + '<span>搜索客户或功能</span><kbd>Ctrl K</kbd></button>' +
-    (active === 'desk' ? '<span class="ss-source">本机演示</span>' : isRuntime(active) ? '<span class="ss-source">' + (active === 'service-status' ? '本机服务监测' : active === 'topology' ? '中心快照' : '本机部署') + '</span>' :
-      '<div class="identity">' + snapshot + '<span class="demo-label"><i></i>本机演示</span></div>') + '</div>'
+    (active === 'desk' ? '<span class="ss-source">本机部署</span>' : isRuntime(active) ? '<span class="ss-source">' + (active === 'service-status' ? '本机服务监测' : active === 'topology' ? '中心快照' : '本机部署') + '</span>' :
+      '<div class="identity">' + snapshot + '<span class="demo-label"><i></i>本机部署</span></div>') + '</div>'
 }
 
 function activeRequest() {
@@ -272,11 +274,11 @@ function overview() {
       '<span class="kpi-label">' + icon(image, 17) + label + (destination ? icon('arrowUp', 14) : '') +
       '</span><strong>' + value + '<small>' + unit + '</small></strong><span class="kpi-foot">' + caption + '</span></' + wrapper + '>'
   }).join('') + '</section>' +
-    '<div class="overview-grid"><section class="panel trend-panel" aria-labelledby="trend-title"><header class="panel-head"><div><h2 id="trend-title">站点在线趋势</h2><p>历史演示快照 · 25 个已接入站点</p>' +
+    '<div class="overview-grid"><section class="panel trend-panel" aria-labelledby="trend-title"><header class="panel-head"><div><h2 id="trend-title">站点在线趋势</h2><p>历史快照 · 25 个已接入站点</p>' +
     '</div><div class="segment" aria-label="趋势时间范围"><button type="button" data-period="day" aria-pressed="' + (period === 'day') +
     '">近 24 小时</button><button type="button" data-period="week" aria-pressed="' + (period === 'week') + '">近 7 天</button></div></header>' +
     '<div class="trend-reading"><strong>' + (monitored ? (online / monitored * 100).toFixed(1) + '<small>%</small>' : '—') + '</strong><span>当前已接入站点在线率</span></div>' +
-    '<div class="chart"><canvas id="chart" aria-label="历史演示快照中的站点在线数趋势" role="img"></canvas><div class="chart-tip" id="chart-tip" hidden>' +
+    '<div class="chart"><canvas id="chart" aria-label="历史快照中的站点在线数趋势" role="img"></canvas><div class="chart-tip" id="chart-tip" hidden>' +
     '</div></div><div class="legend"><span><i></i>在线站点</span><span><i></i>当时已接入站点</span></div></section>' +
     '<section class="panel exception-panel">' + panelHead('客户异常', '未恢复告警，按级别和持续时间排列') +
     '<div class="exception-list">' + store.incidents.slice(0, 5).map(event => {
@@ -286,7 +288,7 @@ function overview() {
         '</strong><small>' + escape(item.name + ' · ' + item.sites[event.site].name) + '</small></span><span class="exception-age">' +
         event.age + icon('chevron', 14) + '</span></a>'
     }).join('') + '</div></section></div>' +
-    '<section class="panel overview-customers">' + panelHead('近期客户状态', '最近登记的演示客户') +
+    '<section class="panel overview-customers">' + panelHead('近期客户状态', '最近登记的客户') +
     customerTable(store.clients.slice().reverse().slice(0, 4), { back: 'overview' }) + '</section>'
 }
 
@@ -361,7 +363,7 @@ function customerTable(items, returnQuery) {
 // Read the centre's cached site reports. A customer record, including its example
 // sites, is never evidence that a deployed service is reachable.
 let customerSnapshot
-const customerScopes = { local: '本机站点', demo: '演示档案', all: '全部' }
+const customerScopes = { local: '本机站点', demo: '本机档案', all: '全部' }
 const customerFilters = { '': '全部状态', online: '在线', offline: '离线', gateway: '网关异常',
   renewal: '授权待续期', waiting: '工单待受理', pending: '待接入', critical: '有紧急告警' }
 const customerTypes = { 18731: '综合站', 18741: '配电房', 18751: '光伏站', 18761: '储能站' }
@@ -427,7 +429,7 @@ function customerResults(params) {
   const status = customerSnapshot === null ? '中心快照暂不可用' : customerSnapshot?.generatedAt
     ? '状态更新于 ' + new Date(customerSnapshot.generatedAt).toLocaleTimeString('zh-CN',{ hour12:false }) : topology ? '正在读取运行状态' : '未接入中心快照'
   const caption = '<div class="crm-caption"><span>共 ' + rows.length + ' 项</span><span>' +
-    (params.scope === 'demo' ? '演示档案仅保存在此浏览器' : status) + '</span></div>'
+    (params.scope === 'demo' ? '本机档案仅保存在此浏览器' : status) + '</span></div>'
   if (!rows.length) return caption + '<div class="empty">未找到符合条件的客户。' + link('#/customers?scope=all','查看全部客户','text-link') + '</div>'
   return caption + '<div class="crm-directory" role="list" aria-label="客户清单">' +
     '<div class="crm-row crm-headers" aria-hidden="true"><span>客户与站点</span><span>运行状态</span><span>平台授权</span><span>待受理工单</span><span>操作</span></div>' +
@@ -439,10 +441,10 @@ function customerResults(params) {
         pendingCount(item) && chip(pendingCount(item) + ' 待接入')].filter(Boolean).join(' ')
       const faulty = customerGatewayFault(report)
       const connection = port ? customerConnection(report) + '<small' + (faulty ? ' class="crm-warning"' : '') + '>' + escape(customerGateway(report)) + '</small>' :
-        (stats || chip('暂无站点')) + '<small>演示档案 · ' + escape(item.city) + '</small>'
+        (stats || chip('暂无站点')) + '<small>本机档案 · ' + escape(item.city) + '</small>'
       return '<article role="listitem" class="crm-row"' + (port ? ' data-local-customer="' + escape(id) + '"' : '') + '>' +
         '<div><a class="table-name" href="' + path + '">' + escape(item.name) + '</a><small>' +
-        (port ? '本机 · ' + escape(id) + ' · ' + port : '演示 · ' + escape(id)) + '</small></div>' +
+        (port ? '本机 · ' + escape(id) + ' · ' + port : '档案 · ' + escape(id)) + '</small></div>' +
         '<div><span class="crm-column">运行状态</span>' + connection + '</div>' +
         '<div><span class="crm-column">平台授权</span>' + chip(label,tone) + '<small>' + escape(item.until) + ' 到期</small></div>' +
         '<div><a class="crm-ticket" href="' + escape(url('tickets',{customer:id})) + '">' + waiting + ' 张' +
@@ -456,7 +458,7 @@ function customerResults(params) {
 function customers(params) {
   const query = customerQuery(params)
   return heading('客户与平台','',
-    link(url('provision'), '新建演示客户', 'button subtle', 'building')) +
+    link(url('provision'), '新建客户', 'button subtle', 'building')) +
     '<section class="panel crm-list"><div class="filterbar"><div class="segment" id="customer-scope" role="group" aria-label="客户来源">' +
     Object.entries(customerScopes).map(([key,label]) => '<button type="button" data-customer-scope="' + key +
       '" aria-pressed="' + (query.scope === key) + '">' + label + '</button>').join('') +
@@ -471,7 +473,7 @@ function customers(params) {
 function customerSiteFacts(port) {
   const site = customerReport(port)
   const gateways = siteGateways(site)
-  const modes = [...new Set(gateways.map(g => g.mode === 'simulation' ? '网关仿真' : g.mode === 'ingest' ? '设备接入' : '—'))]
+  const modes = [...new Set(gateways.map(g => g.mode === 'simulation' ? '网关生成' : g.mode === 'ingest' ? '设备接入' : '—'))]
   const stamp = n => Number.isFinite(n) && n > 0 ? new Date(n).toLocaleString('zh-CN', { hour12:false }) : '—'
   const devices = site?.linkStatus === 'online' && site.status !== 'down' && Number.isInteger(site.onlineDevices) && Number.isInteger(site.devices)
     ? site.onlineDevices + ' / ' + site.devices : '—'
@@ -545,7 +547,7 @@ function detail(params) {
   const incidents = store.incidents.filter(event => event.customer === item.id)
   const selection = incidents.find(event => event.id === params.get('event'))
   return '<a class="back-link" href="' + escape(back) + '">' + icon('back', 16) + '返回' + (params.get('back') === 'overview' ? '总览' : '客户清单') + '</a>' +
-    heading(escape(item.name), escape('演示档案 · ' + item.id + ' · ' + item.city + (item.owner ? ' · 对接人 ' + item.owner : '')), '<div class="actions">' +
+    heading(escape(item.name), escape('本机档案 · ' + item.id + ' · ' + item.city + (item.owner ? ' · 对接人 ' + item.owner : '')), '<div class="actions">' +
       customerLink(item.id) + link(url('sites', { customer: item.id }), '维护客户与站点', 'button subtle', 'building') +
       link(url('tickets', { customer: item.id }), '服务工单', 'button subtle', 'tickets') +
       link(url('releases', { customer: item.id }), '站点版本', 'button subtle', 'record') +
@@ -554,12 +556,12 @@ function detail(params) {
     offlineCount(item) + ' 离线 · ' + pendingCount(item) + ' 待接入</small></strong></div><div><span>未恢复紧急告警</span><strong class="' +
     (criticalCount(item) ? 'text-red' : '') + '">' + criticalCount(item) +
     '</strong></div><div><span>授权有效期</span><strong class="date-value">' + escape(item.until) + '</strong></div><div><span>实例版本</span><strong class="date-value">' +
-    (item.version ? 'V' + escape(item.version) : '未部署') + '</strong></div></div><div class="detail-grid"><section class="panel">' + panelHead('客户站点', '仅用于演示，未连接客户现场。',
+    (item.version ? 'V' + escape(item.version) : '未部署') + '</strong></div></div><div class="detail-grid"><section class="panel">' + panelHead('客户站点', '档案记录，未连接客户现场。',
       link(url('inventory', { customer: item.id }), '项目与设备', 'button subtle', 'network')) +
     '<ul class="divided">' + item.sites.map(site => '<li><div><strong>' + escape(site.name) + '</strong><small>' + site.id +
       '</small></div><span>' + chip(...(siteStatus[site.status] || siteStatus.pending)) +
       '<small>' + (site.syncedAt ? '同步于 ' + escape(site.syncedAt) : '暂无同步记录') + '</small></span></li>').join('') + '</ul></section><section class="panel">' +
-    panelHead('未恢复告警', '当前演示快照') + (incidents.length ? '<ul class="divided incident-detail">' + incidents.map(event =>
+    panelHead('未恢复告警', '当前档案快照') + (incidents.length ? '<ul class="divided incident-detail">' + incidents.map(event =>
       '<li' + (selection?.id === event.id ? ' class="selected-event"' : '') + '><div><strong>' + event.label +
       '</strong><small>' + escape(item.sites[event.site].name + ' · ' + event.detail) + '</small></div><span>' +
       chip(levels[event.level], tones[event.level]) + '<small>' + event.age + '</small></span></li>').join('') + '</ul>' :
@@ -724,7 +726,7 @@ function records(params) {
   const role = params.get('role') || ''
   const outcome = params.get('outcome') || ''
   const ticket = params.get('ticket') || ''
-  const roles = { provider: '服务方', customer: '客户方', system: '演示系统' }
+  const roles = { provider: '服务方', customer: '客户方', system: '系统' }
   const audit = [...store.audit].sort((left, right) => right.time.localeCompare(left.time))
   const outcomes = [...new Set(audit.map(item => item.outcome))]
   const authorizationActions = ['开通客户平台', '更新客户套餐及授权', '更新服务套餐模板']
@@ -843,7 +845,7 @@ function updatePolicy(form, intent) {
   const item = activeRequest()
   if (!item || item.id !== form.dataset.request) return announce('协助会话已关闭。')
   const expectedRevision = Number(form.dataset.revision)
-  if (expectedRevision !== store.revision) return announce('演示数据有更新，请载入最新内容后重试。')
+  if (expectedRevision !== store.revision) return announce('本机记录有更新，请载入最新内容后重试。')
   const command = { customerId: item.customer, id: item.id, expectedRevision }
   const customer = client(item.customer)
   if (intent === 'withdraw') {
@@ -945,6 +947,10 @@ function render() {
   if (isRuntime(active)) {
     scope(null)
     document.title = runtimePages.find(([id]) => id === active)[1] + ' · 汇能智能'
+    if (active === 'notification-templates') {
+      pageCleanup = mountNotificationTemplates(roots.content, { showDialog, announce, icon })
+      return
+    }
     pageCleanup = active !== 'service-status' ? showArchitecture(params, active) :
       mountStatus(roots.content, { port: monitoring.dataset.port, managed, instance: params.get('instance') })
     return
@@ -994,7 +1000,7 @@ function showAudit(id) {
 }
 
 async function perform(action) {
-  try { await action?.() } catch (error) { announce(error.message || '演示操作未完成。') }
+  try { await action?.() } catch (error) { announce(error.message || '操作未完成。') }
 }
 
 function toggleDrawer() {
@@ -1029,13 +1035,13 @@ document.addEventListener('click', event => {
   } else if (action === 'reset') {
     const revision = store.revision
     showDialog({
-      title: '重置演示数据', content: '<p>客户、项目、设备、授权、协助记录和策略将恢复初始状态。</p>',
-      confirm: '重置演示',
+      title: '重置本机档案', content: '<p>客户、项目、设备、授权、协助记录和策略将恢复初始状态。</p>',
+      confirm: '重置档案',
       action: async () => {
         await resetDemo(revision)
         period = 'day'
         go(home)
-        announce('演示数据已恢复。')
+        announce('本机记录已恢复。')
       },
     })
   } else if (action === 'enter') enterAssistance(id)

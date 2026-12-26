@@ -13,7 +13,7 @@ for (const name of retired) await assert.rejects(access(new URL(name,site)),{ co
 for (const name of ['platform-config-state.js','platform-config-bridge.html','platform-config-bridge.js']) await access(new URL(name,site))
 
 const sites = [
-  ['customer','LOCAL-PARK',18731,'综合企业演示站','enterprise-demo'],
+  ['customer','LOCAL-PARK',18731,'综合能源管理站','enterprise-demo'],
   ['room','HN-ROOM',18741,'配电房精细管理站','power-room'],
   ['solar','HN-PV',18751,'东区屋顶光伏电站','solar-station'],
   ['storage','HN-ESS',18761,'园区储能电站','storage-station'],

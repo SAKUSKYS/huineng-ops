@@ -21,7 +21,7 @@ test('selected customer only, safe labels, component state separate from directo
   const html = renderFlow(snapshot, selected)
   assert.match(html, /park &amp; plant .*&lt;img src=x&gt;/)
   assert.doesNotMatch(html, /<img|customer2|private|18002/)
-  assert.match(html, /仿真采集器<span[^>]*>中断/)
+  assert.match(html, /网关采集器<span[^>]*>中断/)
   assert.match(html, /访问受限/)
   assert.match(html, /降级/)
   assert.match(html, /11 ms/)

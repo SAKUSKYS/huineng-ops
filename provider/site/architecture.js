@@ -105,7 +105,7 @@ function deliveryChannel(instance, gateway, multiple) {
   return `<div class="ar-monitor ar-delivery">
     <strong>${icon('point')}${escape(gateway.name)}${portInfo(gateway)}${icon('arrow')}${escape(instance.name)}</strong>
     ${mark(state, labels)}
-    <span>${gateway.mode === 'ingest' ? '设备接入' : '网关仿真'}${info ? ' · 每 ' + escape(info.intervalMs / 1000) + ' 秒' : ''}</span>
+    <span>${gateway.mode === 'ingest' ? '设备接入' : '网关生成'}${info ? ' · 每 ' + escape(info.intervalMs / 1000) + ' 秒' : ''}</span>
     ${info ? `<span>本次运行确认 ${escape(info.delivered)} / ${escape(info.attempts)} 帧</span>
     <span>失败 ${escape(info.failures)} 次</span><span>最近回执 ${clock(info.lastDeliveredAt)}</span>` : ''}
     <a class="text-link" href="#/gateway-points?${new URLSearchParams({ instance: instance.id, ...(multiple ? { gateway: gateway.id } : {}) })}">网关与点表${icon('arrow')}</a>
@@ -124,7 +124,7 @@ function website(snapshot) {
   return `<div class="ar-monitor ar-website">
     <strong>${icon('website')}${escape(site.name)}${portInfo(site)}</strong>
     ${mark(site.status)}
-    <span>官网独立提供静态页面，演示链接仅供浏览器跳转</span>
+    <span>官网独立提供静态页面，平台链接仅供浏览器跳转</span>
     ${websiteLink(site)}
   </div>`
 }
@@ -236,7 +236,7 @@ function collection(instance, sites, site, device, message) {
   return `<section class="ar-collection" aria-label="采集范围">
     <header>
       <strong>${escape(instance?.name || '采集范围')}</strong>
-      ${visible ? `<span>模拟采集 · ${clock(instance.inventory.generatedAt)}</span>` : ''}
+      ${visible ? `<span>网关生成 · ${clock(instance.inventory.generatedAt)}</span>` : ''}
       <span class="ar-impact${!visible || message ? ' text-amber' : ''}">${message || impact(instance)}</span>
     </header>
     ${!visible ? '' : `<div class="ar-flow">

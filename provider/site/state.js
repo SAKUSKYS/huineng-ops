@@ -16,15 +16,15 @@ export function localCustomerForOrigin(origin) {
   return null
 }
 const roomCustomer = {
-  id: ROOM_CUSTOMER, name: '配电房精细管理站', owner: '配电值班人员', city: '本机演示',
+  id: ROOM_CUSTOMER, name: '配电房精细管理站', owner: '配电值班人员', city: '本机部署',
   sites: [{ id: 'ROOM-01', name: '1号配电房', status: 'online' }],
 }
 const solarCustomer = {
-  id: SOLAR_CUSTOMER, name: '东区屋顶光伏电站', owner: '光伏值班人员', city: '本机演示',
+  id: SOLAR_CUSTOMER, name: '东区屋顶光伏电站', owner: '光伏值班人员', city: '本机部署',
   sites: [{ id: 'PV-01', name: '东区屋顶光伏电站', status: 'online' }],
 }
 const storageCustomer = {
-  id: STORAGE_CUSTOMER, name: '园区储能电站', owner: '储能值班人员', city: '本机演示',
+  id: STORAGE_CUSTOMER, name: '园区储能电站', owner: '储能值班人员', city: '本机部署',
   sites: [{ id: 'ESS-01', name: '园区储能电站', status: 'online' }],
 }
 const specialistCustomers = [
@@ -36,7 +36,7 @@ export const ticketTypes = { fault: '故障报修', configuration: '配置协助
 export const ticketStatuses = { submitted: '待受理', processing: '处理中', resolved: '待客户确认', closed: '已关闭' }
 export const ticketAssignees = [OPERATOR, '站控支持 · 宋帆', '平台支持 · 郑岚']
 const localTicketCustomer = {
-  id: LOCAL_TICKET_CUSTOMER, name: '综合企业演示站', owner: '园区值班人员', city: '本机演示',
+  id: LOCAL_TICKET_CUSTOMER, name: '综合能源管理站', owner: '园区值班人员', city: '本机部署',
 }
 const LEGACY_KEY = 'huineng.provider.demo.v1'
 const LOCK = 'huineng.provider.demo'
@@ -79,7 +79,7 @@ function seed(now = Date.now()) {
 
 function actorFor(role, customer) {
   if (role === 'customer') return '客户 · ' + (customer?.owner || customer?.name || '客户管理员')
-  return role === 'system' ? '演示系统' : OPERATOR
+  return role === 'system' ? '系统' : OPERATOR
 }
 
 function normalize(input) {
@@ -171,7 +171,7 @@ function write(state) {
 }
 
 export class DemoConflict extends Error {
-  constructor() { super('演示数据已在另一端更新。请核对最新内容后重新操作。') }
+  constructor() { super('本机记录已在另一端更新。请核对最新内容后重新操作。') }
 }
 
 export async function commit(expectedRevision, change) {
@@ -293,7 +293,7 @@ export async function createTicket({ customerId, siteId, subject, description, t
 
 export async function respondToTicket({ customerId, id, expectedRevision, action, message }) {
   await commit(expectedRevision, state => {
-    if (typeof customerId !== 'string' || !customerId) throw new Error('找不到演示客户。')
+    if (typeof customerId !== 'string' || !customerId) throw new Error('找不到客户。')
     const { customer, ticket } = locateTicket(state, customerId, id)
     const previous = ticket.status
     const note = text(message, '工单意见', { required: action === 'supplement' || action === 'reopen', limit: 500 })
@@ -321,7 +321,7 @@ export function handleTicket({ id, expectedRevision, action, assignee, message }
       ticket.assignee = OPERATOR
       ticketNote(state, ticket, customer, 'provider', 'accepted', '服务方已受理并开始处理。', previous)
     } else if (action === 'assign' && ['submitted', 'processing'].includes(previous)) {
-      if (!ticketAssignees.includes(assignee)) throw new Error('请选择有效的演示处理人。')
+      if (!ticketAssignees.includes(assignee)) throw new Error('请选择有效的处理人。')
       if (previous === 'processing' && ticket.assignee === assignee) throw new Error('该工单已分派给此处理人。')
       ticket.status = 'processing'
       ticket.assignee = assignee
@@ -575,7 +575,7 @@ export async function respondToProposal({ customerId, id, expectedRevision, deci
     }
     appendAudit(state, {
       kind: 'policy', customer: customerId, action: accepted ? '客户确认通知策略' : '客户拒绝通知策略',
-      outcome: accepted ? '演示已生效' : '客户已拒绝', description: request.draftReply, role: 'customer',
+      outcome: accepted ? '本机已生效' : '客户已拒绝', description: request.draftReply, role: 'customer',
       before: request.basePolicy, after: request.draft,
     })
   })

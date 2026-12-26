@@ -188,7 +188,7 @@ function detail(state, params) {
 }
 
 function actionContent(ticket, action) {
-  if (action === 'accept') return '<p>确认受理后，工单转入处理中，客户可在演示页查看进展。</p>'
+  if (action === 'accept') return '<p>确认受理后，工单转入处理中，客户可在客户服务页查看进展。</p>'
   if (action === 'assign') return '<form id="ticket-dialog-form"><label class="stacked-control">处理人<select name="assignee">' +
     selectOptions(ticketAssignees.map(person => [person, person]), ticket.assignee) + '</select></label></form>'
   const label = action === 'resolve' ? '解决方案' : '处理回复'

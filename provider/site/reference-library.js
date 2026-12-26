@@ -126,7 +126,7 @@ export function createKnowledgeBase({ getState, commit, go, notice, openDialog }
       const content = validate(form)
       const id = form.dataset.article
       const revision = Number(form.dataset.revision)
-      if (revision !== getState().revision) throw new Error('演示数据已更新，请先载入最新内容。')
+      if (revision !== getState().revision) throw new Error('本机记录已更新，请先载入最新内容。')
       if (intent !== 'preview') checkDuplicate(articlesFor(getState()), content, id)
       if (intent === 'preview' || intent === 'publish') {
         const publishing = intent === 'publish'

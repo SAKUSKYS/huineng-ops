@@ -58,12 +58,12 @@ try {
       services: [{ ...check, id: 'site0', role: 'customer', name: '站点', summary, history: [check] }],
     } }))
     await page.goto(url + '#/service-status')
-    await page.locator('#ss-detail .ss-assets').getByText('模拟采集 · 暂无采样').waitFor()
+    await page.locator('#ss-detail .ss-assets').getByText('网关生成 · 暂无采样').waitFor()
     assert.match(await page.locator('.ss-row .ss-stat').last().innerText(), /\d\d:\d\d:\d\d/)
     assert.match(await page.locator('.ss-band i[title]').getAttribute('title'), /\d\d:\d\d:\d\d/)
     summary.lastSampleAt = checkedAt
     await page.reload()
-    await page.locator('#ss-detail .ss-assets').getByText(/模拟采集 · .*\d\d:\d\d:\d\d/).waitFor()
+    await page.locator('#ss-detail .ss-assets').getByText(/网关生成 · .*\d\d:\d\d:\d\d/).waitFor()
     const link = page.locator('#sidebar').getByRole('link', { name: '控制中心', exact: true })
     assert.equal(await link.count(), Number(enabled))
     if (enabled) {

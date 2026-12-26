@@ -25,7 +25,7 @@ const station = (id, name, linkStatus, port = null) => ({
     status:'healthy', lastDeliveredAt:now - 2000 },
 })
 const snapshot = { generatedAt:now, refreshSeconds:5, infrastructure, sites:[
-  station('customer','综合企业演示站','online',18731), station('room','配电房精细管理站','online',18741),
+  station('customer','综合能源管理站','online',18731), station('room','配电房精细管理站','online',18741),
 ] }
 const html = (await readFile(join(site,'index.html'),'utf8')).replace('<!-- service-status -->',
   '<meta name="service-status" content="enabled" data-architecture="enabled" data-topology="enabled">')
@@ -139,7 +139,7 @@ try {
   await $('.crm-caption').filter({ hasText:'状态更新于' }).waitFor()
   assert.equal(await $('[data-local-customer]').count(),4)
   assert.equal(await $('.crm-row[role="listitem"]').count(),4)
-  assert.equal(await $('[data-local-customer="LOCAL-PARK"] .table-name').innerText(),'综合企业演示站')
+  assert.equal(await $('[data-local-customer="LOCAL-PARK"] .table-name').innerText(),'综合能源管理站')
   for (const [id, port] of [['LOCAL-PARK',18731],['HN-ROOM',18741],['HN-PV',18751],['HN-ESS',18761]]) {
     const open = $('[data-local-customer="' + id + '"] .crm-controls [target="_blank"]')
     assert.equal(await open.getAttribute('href'),'http://127.0.0.1:' + port + '/')
@@ -164,7 +164,7 @@ try {
   assert.equal(await $('.crm-row[role="listitem"]').count(),12)
   await $('#customer-search').fill('云栖')
   assert.equal(await $('.crm-row[role="listitem"]').count(),1)
-  assert.match(await $('.crm-row[role="listitem"]').innerText(),/演示档案/)
+  assert.match(await $('.crm-row[role="listitem"]').innerText(),/本机档案/)
   await $('#content a[href="#/provision"]').click()
   const create = $('form[data-provision-form="create"]')
   await create.locator('[name="name"]').fill('云栖智造园')
@@ -197,7 +197,7 @@ try {
   assert.equal(await $('[data-local-customer]').count(),1)
   await $('[data-local-customer="HN-ESS"] .crm-controls a[href^="#/customer?"]').click()
   await $('[data-customer-report="18761"]').getByText('在线',{exact:true}).waitFor()
-  assert.match(await $('[data-customer-report="18761"]').innerText(),/网关仿真/)
+  assert.match(await $('[data-customer-report="18761"]').innerText(),/网关生成/)
   for (const route of ['devices','alarms','workorders','accounts','platform-authorization']) {
     const direct = $('.crm-task[href="http://127.0.0.1:18761/#/' + route + '"]')
     assert.equal(await direct.getAttribute('target'),'_blank')

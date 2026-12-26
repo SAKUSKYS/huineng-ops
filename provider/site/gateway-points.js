@@ -82,7 +82,7 @@ function gatewayInfo({ gateway: g, station }) {
   const receipt = !delivery ? '暂无回执' : delivery.connected ? '上报正常' : delivery.lastDeliveredAt ? '回执中断' : '等待回执'
   return `<div class="gp-gateway">
     <div><small>绑定网关 · ${esc(g.id)}</small><strong>${esc(g.name)}</strong></div>
-    <div><small>运行模式</small>${g.mode === 'ingest' ? '设备接入' : '网关仿真'}</div>
+    <div><small>运行模式</small>${g.mode === 'ingest' ? '设备接入' : '网关生成'}</div>
     <div><small>实际上报周期</small>${delivery ? delivery.intervalMs + ' ms' : '—'}</div>
     <div><small>最近回执 · ${clock(delivery?.lastDeliveredAt)}</small>
       <span class="${delivery?.connected ? 'text-good' : 'text-amber'}">${receipt}</span></div>

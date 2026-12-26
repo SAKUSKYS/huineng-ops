@@ -108,7 +108,7 @@ try {
   assert.equal(await customer.getByRole('navigation').count(), 0)
   assert.equal(await customer.getByText('锦澄数据中心', { exact: true }).count(), 0)
   await second.goto(`${origin}/customer.html?customer=missing`)
-  await second.getByRole('heading', { name: '找不到演示客户' }).waitFor()
+  await second.getByRole('heading', { name: '找不到客户' }).waitFor()
   assert.equal(await second.getByText(customerName).count(), 0)
   await second.goto(`${origin}/customer.html`)
   await second.getByText(/链接缺少客户编号/).waitFor()

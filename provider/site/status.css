@@ -348,6 +348,6 @@ body:has(#ss-drawer[open]) { overflow: hidden; }
   .ss-overview { padding: 4px; gap: 4px; }
   .ss-overview svg, .topbar:has(.ss-overview) .identity { display: none; }
   .topbar:has(.ss-overview) .breadcrumbs { width: 100%; }
-  .topbar:has(.ss-overview) .topbar-title::after { content: '演示'; font-size: 11px; font-weight: 400; margin-left: 4px; color: var(--amber); }
+  .topbar:has(.ss-overview) .topbar-title::after { content: '本机'; font-size: 11px; font-weight: 400; margin-left: 4px; color: var(--amber); }
   .ss-overview { margin-left: auto; }
 }

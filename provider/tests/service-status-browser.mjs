@@ -162,7 +162,7 @@ try {
   await page.locator('#ss-tenant + button').click()
   await page.getByRole('option', { name: '示例园区' }).click()
   assert.equal(await page.locator('.ss-row').count(), 1)
-  assert.match(await page.locator('#ss-detail').innerText(), /模拟采集/)
+  assert.match(await page.locator('#ss-detail').innerText(), /网关生成/)
   assert.match(await page.locator('#ss-detail').innerText(), /存储/)
   await page.locator('#ss-role + button').click()
   await page.getByRole('option', { name: '运维层' }).click()

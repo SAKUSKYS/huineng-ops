@@ -82,13 +82,13 @@ export function renderFlow(snapshot, instance, websiteLink) {
         <span>${escape(instance.tenantName)} / ${escape(instance.name)} · ${escape(instance.id)}</span>
         <small>${sampling}</small>
       </div>
-      ${channels.map(g => lane('采集网关', g, g.mode === 'ingest' ? '设备接入' : '仿真数据源', '采样', health(g), [
+      ${channels.map(g => lane('采集网关', g, g.mode === 'ingest' ? '设备接入' : '网关生成', '采样', health(g), [
         [g.delivery ? '每 ' + escape(g.delivery.intervalMs / 1000) + ' 秒上报' : '主动上报', 'server', '客户服务', sendState(g.delivery)],
       ])).join('')}
       ${lane('客户服务', instance, '客户页面', '业务请求', webChecks(instance), [
         ['业务读写', 'database', '客户业务库', component(instance, 'database')],
         gateway ? ['查询实收', 'collector', '测点与告警', component(instance, 'collector')]
-          : ['按需采样', 'collector', '仿真采集器', component(instance, 'collector')],
+          : ['按需采样', 'collector', '网关采集器', component(instance, 'collector')],
       ])}
       ${lane('服务方', provider, '主平台页面', '查看架构', webChecks(provider), [
         ['只读目录', 'server', '客户服务', directory],
@@ -115,7 +115,7 @@ export function renderFlow(snapshot, instance, websiteLink) {
       ${channels.map(g => impact(gatewayName(g), g, '本通道实时读数停止，8 秒未收到上报后标记断联', '其他通道、客户历史数据与独立监测')).join('')}
       ${impact('客户服务', instance, gateway ? '本实例接收、业务和目录中断' : '本实例业务、采集和目录中断', '主平台、监测与其他客户实例')}
       ${impact('服务方主平台', provider, '主平台页面和目录汇总中断', '客户业务、采集与独立监测页')}
-      ${website ? impact('官网服务', website, '官网页面与本机演示入口不可用', '客户站直连、采集、主平台与监测') : ''}
+      ${website ? impact('官网服务', website, '官网页面与平台入口不可用', '客户站直连、采集、主平台与监测') : ''}
       ${impact('独立监测', monitor, '健康采样和状态查询中断', '客户业务、采集与主平台目录')}
     </section>
   </div>`

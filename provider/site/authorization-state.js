@@ -107,7 +107,7 @@ export function saveAuthorization({ customerId, expectedRevision, next }) {
     if (!changes.length) return false
     const record = isLocalCustomer(customerId) ? state[demoGrants[customerId]] : state.clients.find(item => item.id === customerId)
     Object.assign(record, config)
-    appendAudit(state, { kind: 'authorization', customer: customerId, action: '更新平台授权', outcome: '模拟已保存',
+    appendAudit(state, { kind: 'authorization', customer: customerId, action: '更新平台授权', outcome: '本机已保存',
       description: '已保存此平台的授权变更。', detail: changes })
   })
 }

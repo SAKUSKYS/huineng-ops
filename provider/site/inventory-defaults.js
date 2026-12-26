@@ -26,6 +26,10 @@ function upgradeSolarSeed(inventory) {
 export function normalizeInventory({ inventory: saved, audit }, park, specialists) {
   const inventory = Object.fromEntries(Object.entries(defaultInventory(park)).map(([key, value]) =>
     [key, Array.isArray(saved?.[key]) ? saved[key] : value]))
+  inventory.localSites = inventory.localSites.map(site => site.id === LOCAL_PARK_PRIMARY_SITE && site.name === '园区示例站'
+    ? { ...site, name: '园区配电站' } : site)
+  inventory.projects = inventory.projects.map(project => project.id === 'LOCAL-PARK-PRJ-01' && project.name === '园区配电示例'
+    ? { ...project, name: '园区配电项目' } : project)
   inventory.specialistSites = {}
   for (const { id: customerId, sites, areaName } of specialists) {
     const stored = saved?.specialistSites?.[customerId]
@@ -69,10 +73,10 @@ export function defaultInventory(localCustomer) {
   const secondArea = 'LOCAL-PARK-AREA-02'
   return {
     localSites: [
-      { id: LOCAL_PARK_PRIMARY_SITE, name: '园区示例站', projectId, status: 'pending', syncedAt: null },
+      { id: LOCAL_PARK_PRIMARY_SITE, name: '园区配电站', projectId, status: 'pending', syncedAt: null },
       { id: LOCAL_PARK_SECONDARY_SITE, name: '西区配电站', projectId, status: 'pending', syncedAt: null },
     ],
-    projects: [{ id: projectId, customerId: localCustomer, name: '园区配电示例', description: '' }],
+    projects: [{ id: projectId, customerId: localCustomer, name: '园区配电项目', description: '' }],
     areas: [
       { id: firstArea, customerId: localCustomer, siteId: LOCAL_PARK_PRIMARY_SITE, name: '进线配电房' },
       { id: secondArea, customerId: localCustomer, siteId: LOCAL_PARK_SECONDARY_SITE, name: '西区配电房' },

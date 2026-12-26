@@ -148,7 +148,7 @@ function helpView() {
   const article = help.id && publishedArticles(readState()).find(item => item.id === help.id)
   const canCreate = !readOnly && view.customer.sites.length > 0
   return '<header class="service-heading ticket-heading"><div><h1 class="ticket-help-title" id="ticket-help-title" tabindex="-1">' +
-    text(article?.title || '自助帮助') + '</h1><p class="service-subtitle">本机演示 · 无外发</p></div><div class="controls">' +
+    text(article?.title || '自助帮助') + '</h1><p class="service-subtitle">本机存储 · 无外发</p></div><div class="controls">' +
     (help.id ? '<button type="button" class="button" data-ticket-action="help-list">自助帮助目录</button>' : '') +
     '<button type="button" class="button" data-ticket-action="help-return">' + (creating ? '返回提单' : '返回工单') + '</button></div></header>' +
     '<section class="panel reference-help">' + (help.id ? '<div class="panel-body">' +
@@ -246,8 +246,8 @@ function render(focusOn) {
   if (!customer) {
     backToService.hidden = true
     mount.innerHTML = '<header class="service-heading"><div><h1 class="' + h1Class +
-      '">客户服务工单</h1><p class="service-subtitle">本机演示 · 无外发</p></div></header>'
-      + '<p class="panel panel-body ticket-error" role="alert">此链接没有可访问的演示客户，请使用对应的客户服务入口。</p>'
+      '">客户服务工单</h1><p class="service-subtitle">本机存储 · 无外发</p></div></header>'
+      + '<p class="panel panel-body ticket-error" role="alert">此链接没有可访问的客户，请使用对应的客户服务入口。</p>'
     return
   }
 
@@ -260,7 +260,7 @@ function render(focusOn) {
   const siteLabel = isLocalCustomer(customerId) ? customer.sites[0]?.name || customer.name : customer.name
   mount.innerHTML = help ? helpView() : '<header class="service-heading ticket-heading"><div><h1 class="' +
     h1Class + '">客户服务工单</h1><p class="service-subtitle">'
-    + text(siteLabel) + ' · 本机演示 · 无外发' + (readOnly ? ' · 只读' : '') + '</p></div><div class="controls">'
+    + text(siteLabel) + ' · 本机存储 · 无外发' + (readOnly ? ' · 只读' : '') + '</p></div><div class="controls">'
     + '<button type="button" class="button" data-ticket-action="help">自助帮助</button>'
     + (creating || ticket || noAccess ? '<button type="button" class="button" data-ticket-action="list">返回工单列表</button>' : '')
     + (!creating && !readOnly && customer.sites.length ? '<button type="button" class="button primary" data-ticket-action="new">新建服务工单</button>' : '')

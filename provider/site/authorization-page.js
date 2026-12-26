@@ -15,7 +15,7 @@ const option = (value, label, selected) => '<option value="' + escape(value) + '
   (value === selected ? ' selected' : '') + '>' + escape(label) + '</option>'
 const statusChip = status => '<span class="chip ' + authorizationStatuses[status][1] + '"><i></i>' + authorizationStatuses[status][0] + '</span>'
 const searchKey = value => value.normalize('NFKC').trim().toLocaleLowerCase('zh-CN')
-const scopeNote = '本机演示站的数据分析和电能质量随授权联动。告警运维和图形配置仅登记，原有功能照常使用。'
+const scopeNote = '本机站点的数据分析和电能质量随授权联动。告警运维和图形配置仅登记，原有功能照常使用。'
 const row = (label, value) => '<div><dt>' + label + '</dt><dd>' + value + '</dd></div>'
 
 function resultTable(state, query, status) {
@@ -116,7 +116,7 @@ export function createAuthorization({ getState, notice, openDialog, renderPlans 
       '<a href="#/authorization?tab=plans"' + (plans ? ' aria-current="page"' : '') + '>套餐模板</a></nav>'
     const records = link('全部授权记录', 'records', { kind: 'authorization' })
     return '<div class="authorization-page"><header class="page-heading"><div><h1>平台授权</h1>' +
-      '<p>管理演示客户的服务期限、授权模块和配额。</p></div>' + records + '</header>' + tabs +
+      '<p>管理客户的服务期限、授权模块和配额。</p></div>' + records + '</header>' + tabs +
       (plans ? renderPlans(params) : customer ? customerEditor(state, customer, filters) : customerList(state, filters)) + '</div>'
   }
 
@@ -135,7 +135,7 @@ export function createAuthorization({ getState, notice, openDialog, renderPlans 
     error(form, '')
     const revision = Number(form.dataset.revision)
     const state = getState()
-    if (revision !== state.revision) return error(form, '演示数据已更新。请载入最新内容后重试。')
+    if (revision !== state.revision) return error(form, '本机记录已更新。请载入最新内容后重试。')
     const data = new FormData(form)
     const readQuota = name => data.get(name) === '' ? null : Number(data.get(name))
     const next = { planId: data.get('planId'), startsAt: data.get('startsAt'), until: data.get('until'),
