@@ -108,8 +108,26 @@ def configuration(port=None, provider_port=18732, customer_port=18731, config=No
         bound[owner] = mode
         targets.append(Target("gateway", validate_instance_id(item.get("id")), label(item.get("name")),
                               item.get("port"), customer.tenant_id, customer.tenant_name, owner, mode))
+    remote = [item for item in services if "fieldChannels" in item]
+    if remote:
+        if (deployment_mode != "standalone" or len(services) != 1
+                or remote[0]["role"] != "customer" or not remote[0].get("projectId")):
+            raise ValueError("现场通道仅适用于独立客户项目，不能同时运行本机网关。")
+        ids = set()
+        rows = remote[0]["fieldChannels"]
+        if not isinstance(rows, list) or not 1 <= len(rows) <= 64:
+            raise ValueError("现场通道数量须为 1 至 64。")
+        for row in rows:
+            if (not isinstance(row, dict) or set(row) != {"id", "port"}
+                    or type(row["port"]) is not int or not 0 < row["port"] <= 65535):
+                raise ValueError("现场通道请仅填写 id 和现场监听端口 port。")
+            code = validate_instance_id(row["id"]).casefold()
+            if code in ids or len(code) > 32:
+                raise ValueError("现场网关编号须唯一且不超过 32 位。")
+            ids.add(code)
     if deployment_mode == "standalone":
-        if len(customers) != 1 or {s.role for s in targets} != {"customer", "gateway"}:
+        roles = {"customer"} if remote else {"customer", "gateway"}
+        if len(customers) != 1 or {s.role for s in targets} != roles:
             raise ValueError("standalone 需要一个客户实例和至少一个绑定网关")
         if port is not None or "monitorPort" in config or "monitorDb" in config:
             raise ValueError("standalone 不使用监测端口或监测库")
