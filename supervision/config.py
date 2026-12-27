@@ -84,7 +84,9 @@ def configuration(port=None, provider_port=18732, customer_port=18731, config=No
         if "enterpriseAccess" not in item:
             continue
         grant = item["enterpriseAccess"]
-        if (not isinstance(grant, dict) or set(grant) != {"instance", "project", "scopes"}
+        if (item["role"] != "customer" or not isinstance(grant, dict)
+                or not {"instance", "project", "scopes"} <= grant.keys()
+                or grant.keys() - {"instance", "project", "scopes", "enabled", "expiresAt"}
                 or not isinstance(grant["instance"], str) or not isinstance(grant["project"], str)
                 or item["id"] not in project_by_id or item["id"] == grant["instance"]
                 or project_by_id.get(grant["instance"]) != grant["project"]
@@ -93,6 +95,10 @@ def configuration(port=None, provider_port=18732, customer_port=18731, config=No
                 or any(s not in ("summary", "notifications") for s in grant["scopes"])
                 or len(set(grant["scopes"])) != len(grant["scopes"])):
             raise ValueError("企业站授权须绑定同一租户的指定实例、项目与操作范围")
+        expires = grant.get("expiresAt")
+        if (type(grant.get("enabled", True)) is not bool
+                or (expires is not None and (type(expires) is not int or not 0 < expires <= 253402300799))):
+            raise ValueError("企业站授权 enabled 须为布尔值，expiresAt 须为 Unix 秒时间戳或空值")
     for item in services:
         if item["role"] != "gateway":
             continue
