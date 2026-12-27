@@ -20,6 +20,9 @@
     { "id": "storage", "displayName": "储能监控", "group": "monitor" },
     { "id": "microgrid", "displayName": "微电网", "group": "monitor" },
     { "id": "station-monitoring", "displayName": "站房监测", "group": "monitor" },
+    { "id": "fire-monitoring", "displayName": "消防监测", "group": "monitor" },
+    { "id": "equipment-monitoring", "displayName": "设备实时监控", "group": "monitor" },
+    { "id": "vision-monitoring", "displayName": "智能设备", "group": "monitor" },
     { "id": "screen", "displayName": "监控大屏", "group": "monitor" },
     { "id": "history", "displayName": "历史趋势", "group": "analysis", "module": "analytics" },
     { "id": "compare", "displayName": "曲线对比", "group": "analysis", "module": "analytics" },
@@ -62,14 +65,14 @@
   "templates": [
     { "id": "complete", "name": "整站全功能", "description": "显示全部目录，页面权限仍由该站授权决定。", "routeIds": null },
     { "id": "distribution", "name": "配电监测", "description": "配电运行、用能分析、告警运维和设备档案。", "routeIds": [
-      "overview", "live", "points", "twin", "my-dashboard", "power-quality", "station-monitoring", "screen", "history",
+      "overview", "live", "points", "twin", "my-dashboard", "power-quality", "station-monitoring", "fire-monitoring", "equipment-monitoring", "vision-monitoring", "screen", "history",
       "compare", "energy", "load-analysis", "daily", "tariffs", "reports", "data-query", "metering", "alarms", "automation",
       "workorders", "inspections", "inspection-records", "defects", "shift-handover", "workload",
       "sites", "devices", "device-groups", "asset-management", "device-topology", "spare-parts", "product-models", "model-library",
       "accounts", "audit-records", "platform-authorization", "editor", "example"
     ] },
     { "id": "renewable", "name": "园区光储", "description": "园区光伏、储能、微电网、能碳和常用运维。", "routeIds": [
-      "overview", "solar-monitoring", "storage", "microgrid", "station-monitoring", "energy", "solar-analysis", "storage-analysis",
+      "overview", "solar-monitoring", "storage", "microgrid", "station-monitoring", "fire-monitoring", "equipment-monitoring", "vision-monitoring", "energy", "solar-analysis", "storage-analysis",
       "microgrid-analysis", "data-query", "carbon-analysis", "metering", "alarms", "workorders", "shift-handover",
       "sites", "devices", "device-groups", "asset-management", "device-topology", "spare-parts", "model-library", "accounts"
     ] }
