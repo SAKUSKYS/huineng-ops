@@ -136,14 +136,14 @@ export function mountNotificationTemplates(root,{showDialog, announce, icon}) {
     for (const group of groups) {
       const card = document.createElement('section')
       card.className = 'nt-diff'+(group.count ? '' : ' nt-unchanged')
-      const pick = group.restorable ? '<input type="checkbox" data-nt-pick="'+group.key+'" '+(dirty()?'disabled':'')+'>' : ''
+      const pick = item.revision && group.restorable ? '<input type="checkbox" data-nt-pick="'+group.key+'" '+(dirty()?'disabled':'')+'>' : ''
       card.innerHTML = '<header><label>'+pick+titles[group.key]+'</label><small>'+
         (group.key==='controlSms' ? icon('lock',13)+'仅查看' : group.count ? group.count+' 处差异' : '一致')+'</small></header>'
       for (const row of group.rows) {
         const line = document.createElement('div')
         line.className = 'nt-diff-row'+(row.changed ? '' : ' nt-unchanged')
         line.innerHTML = '<span>'+fieldNames[row.name]+'</span><div><small>当前草稿</small><p></p></div>' +
-          '<div><small>'+version(item)+' 发布内容</small><p></p></div>'
+          '<div><small>'+version(item)+(item.revision ? ' 发布内容' : '')+'</small><p></p></div>'
         const [current, prior] = line.querySelectorAll('p')
         current.textContent = row.current || '未填写'
         prior.textContent = row.archived || '未填写'
@@ -156,7 +156,7 @@ export function mountNotificationTemplates(root,{showDialog, announce, icon}) {
   }
 
   function showHistory({items,nextBefore}, page) {
-    if (!items.length) throw new Error('未找到发布版本')
+    if (!items.length && state.revision) throw new Error('未找到发布版本')
     cursors = page
     changeView(true)
     const list = query('.nt-versions')
@@ -166,6 +166,19 @@ export function mountNotificationTemplates(root,{showDialog, announce, icon}) {
     older.disabled = !nextBefore
     newer.onclick = () => loadHistory(cursors.slice(0,-1))
     older.onclick = () => loadHistory([...cursors,nextBefore])
+    restore.hidden = !items.length
+    query('.nt-pager').hidden = !items.length
+    if (!items.length) {
+      query('[data-nt-range]').textContent = '暂无发布记录'
+      const baseline = document.createElement('button')
+      baseline.type = 'button'
+      baseline.disabled = true
+      baseline.setAttribute('aria-pressed','true')
+      baseline.innerHTML = '<strong>内置版本</strong><span>当前使用</span><small>系统默认模板</small>'
+      list.append(baseline)
+      compare({revision:0,templates:state.defaults})
+      return
+    }
     const range = items.length === 1 ? '' : ' – '+version(items.at(-1))
     query('[data-nt-range]').textContent = version(items[0])+range
     for (const item of items) {
@@ -205,7 +218,7 @@ export function mountNotificationTemplates(root,{showDialog, announce, icon}) {
     query('[data-nt-body]').textContent = renderText(current.body)
     query('[data-nt-issue]').textContent = problem || (invalid ? titles[invalid]+'需修正' : '')
     query('[data-nt-state]').textContent = dirty() ? '未保存' : pending() ? '草稿待发布' : state.revision ? '已发布' : '使用内置版本'
-    query('[data-nt-history]').disabled = busy || !state.revision
+    query('[data-nt-history]').disabled = busy
     query('[data-nt-back]').disabled = busy
     if (!history.hidden) updateSelection()
     query('[data-nt-save]').disabled = busy || !!invalid || (!dirty() && state.version > 0)

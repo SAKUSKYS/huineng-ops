@@ -51,6 +51,22 @@ try {
     await page.locator('[data-nt-history]:enabled').waitFor()
     return page
   }
+  // An unconfigured instance offers a read-only comparison without inventing a release.
+  const empty = await context.newPage()
+  await empty.route('**/api/notification-templates',async route => {
+    const {defaults} = await (await route.fetch()).json()
+    await route.fulfill({json:{version:0,revision:0,defaults,templates:defaults,published:defaults}})
+  })
+  await empty.route('**/api/notification-templates/history',route =>
+    route.fulfill({json:{items:[],nextBefore:null}}))
+  await empty.goto(origin+'/#/notification-templates')
+  await empty.locator('[data-nt-history]:enabled').click()
+  await empty.locator('.nt-history:visible').waitFor()
+  assert.match(await empty.locator('[data-nt-range]').innerText(),/暂无发布记录/)
+  assert.equal(await empty.locator('[data-nt-restore]').isVisible(),false)
+  assert.equal(await empty.locator('[data-nt-pick]').count(),0)
+  assert.equal(await empty.locator('.nt-diff').count(),5)
+  await empty.close()
   const page = await open()
   const read = async () => (await context.request.get(origin+'/api/notification-templates')).json()
   const start = await read()
