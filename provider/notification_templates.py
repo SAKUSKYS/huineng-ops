@@ -14,7 +14,13 @@ LIBRARY = "/api/notification-templates"
 PUBLISHED = LIBRARY + "/published"
 DRAFT = LIBRARY + "/draft"
 PUBLISH = LIBRARY + "/publish"
-METHODS = {LIBRARY: "GET", PUBLISHED: "GET", DRAFT: "POST", PUBLISH: "POST"}
+HISTORY = LIBRARY + "/history"
+RESTORE = LIBRARY + "/restore"
+# Only the local editor can access the archive. Project sync still reads PUBLISHED.
+METHODS = {LIBRARY: "GET", PUBLISHED: "GET", DRAFT: "POST", PUBLISH: "POST",
+           HISTORY: "POST", RESTORE: "POST"}
+PAGE_SIZE = 10
+RESTORABLE = ("alarmSms", "recoverySms", "alarmEmail", "recoveryEmail")
 MAX_BODY = 32 * 1024
 
 DEFAULTS = {
@@ -109,11 +115,45 @@ class TemplateLibrary:
         return dict(version=version, revision=revision, publishedAt=published_at, updatedAt=updated_at,
                     published=published, templates=draft, defaults=DEFAULTS)
 
+    @staticmethod
+    def _check_version(state, expected):
+        if expected != state["version"]:
+            raise Conflict("已有新版本，请重新载入后核对修改")
+
+    def _history(self, expected, before):
+        if type(before) is not int or not 0 <= before < 2**53:
+            raise ValueError("请核对历史版本范围")
+        if not self.path.exists():
+            self._check_version({"version": 0}, expected)
+            return dict(items=[], nextBefore=None)
+        with closing(sqlite3.connect(self.path.as_uri() + "?mode=ro", uri=True, timeout=3)) as db:
+            db.execute("BEGIN")
+            state = self._view(db)
+            self._check_version(state, expected)
+            rows = db.execute(
+                "SELECT revision,created,payload FROM published WHERE revision < ? ORDER BY revision DESC LIMIT ?",
+                (before or state["revision"] + 1, PAGE_SIZE + 1),
+            ).fetchall()
+            items = [dict(revision=rev, publishedAt=at, templates=validate_templates(json.loads(payload)))
+                     for rev, at, payload in rows[:PAGE_SIZE]]
+            return dict(items=items, nextBefore=items[-1]["revision"] if len(rows) > PAGE_SIZE else None)
+
     def update(self, route, data):
-        expected = {"version", "templates"} if route == DRAFT else {"version"}
-        if (route not in (DRAFT, PUBLISH) or not isinstance(data, dict) or data.keys() != expected
+        expected = {DRAFT: {"version", "templates"}, PUBLISH: {"version"},
+                    HISTORY: {"version", "before"}, RESTORE: {"version", "revision", "keys"}}
+        if (route not in expected or not isinstance(data, dict) or data.keys() != expected[route]
                 or type(data["version"]) is not int or not 0 <= data["version"] < 2**53):
             raise ValueError("请核对模板版本及请求字段")
+        if route == HISTORY:
+            return self._history(data["version"], data["before"])
+        if route == RESTORE:
+            keys = data["keys"]
+            if (type(data["revision"]) is not int or not 0 < data["revision"] < 2**53
+                    or not isinstance(keys, list) or not 1 <= len(keys) <= len(RESTORABLE)
+                    or any(k not in RESTORABLE for k in keys) or len(set(keys)) != len(keys)):
+                raise ValueError("请选择已发布版本中的告警或恢复模板，每项限选一次")
+            if not self.path.exists():
+                raise Conflict("未找到该发布版本，请重新载入")
         if route == DRAFT:
             validate_templates(data["templates"])
         self.path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -125,14 +165,23 @@ class TemplateLibrary:
                 revision INTEGER PRIMARY KEY, created INTEGER NOT NULL, payload TEXT NOT NULL)""")
             db.execute("BEGIN IMMEDIATE")
             state = self._view(db)
-            if data["version"] != state["version"]:
-                raise Conflict("已有新版本，请重新载入后核对修改")
+            self._check_version(state, data["version"])
             current = state["templates"]
             now = time.time_ns() // 1_000_000
             if route == DRAFT:
                 if state["version"] and data["templates"] == current:
                     return state
                 current = data["templates"]
+            elif route == RESTORE:
+                row = db.execute("SELECT payload FROM published WHERE revision=?", (data["revision"],)).fetchone()
+                if not row:
+                    raise Conflict("未找到该发布版本，请重新载入")
+                archived = validate_templates(json.loads(row[0]))
+                # Merge inside the same write transaction. Never trust a client-supplied snapshot.
+                merged = {**current, **{key: archived[key] for key in keys}}
+                if merged == current:
+                    raise Conflict("所选模板与草稿一致，无需恢复")
+                current = merged
             else:
                 if not state["version"] or (state["revision"] and current == state["published"]):
                     raise Conflict("没有待发布的草稿")

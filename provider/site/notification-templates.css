@@ -27,6 +27,45 @@
 .nt-current h3 { font-size:13px; font-weight:600; color:var(--text) }
 .nt [role=alert] { color:var(--red); font-size:13px }
 .nt [data-nt-error] { margin-bottom:12px }
+.nt-history { display:grid; grid-template-columns:clamp(214px,19%,252px) minmax(0,1fr); gap:12px; align-items:start }
+.nt-history .panel-head { min-height:62px; padding:12px 16px; border-bottom:1px solid var(--line); flex-wrap:wrap; gap:10px }
+.nt-comparison { overflow:clip }
+.nt-comparison>.panel-head { position:sticky; top:0; z-index:1; background:var(--surface) }
+.nt-versions { max-height:60vh; overflow:auto; padding:6px 8px }
+.nt-versions button { display:grid; grid-template-columns:1fr auto; width:100%; border:0; border-left:3px solid transparent; background:none; text-align:left; gap:5px; padding:10px 12px }
+.nt-versions small { grid-column:1/-1; white-space:nowrap }
+.nt-versions span { color:var(--good); font-size:12px }
+.nt-versions button:hover { background:var(--hover) }
+.nt-versions button[aria-pressed=true] { border-color:currentColor; color:var(--accent); background:var(--accent-soft) }
+.nt-pager { display:flex; gap:8px; padding:10px; border-top:1px solid var(--line) }
+.nt-pager button { flex:1; font-size:12px }
+.nt-tools,.nt-history label,.nt-diff small { display:flex; align-items:center; gap:8px }
+.nt-tools { gap:16px; font-size:13px; flex-wrap:wrap }
+.nt-history label:has(input:enabled) { cursor:pointer }
+.nt-history label:has(input:disabled) { color:var(--muted) }
+.nt-diff { padding:0 16px 12px }
+.nt-diff + .nt-diff { border-top:1px solid var(--line) }
+.nt-diff:has(input:checked) { box-shadow:inset 3px 0 var(--accent) }
+.nt-diff:has(input:checked) label { color:var(--accent) }
+.nt-diff header { padding:15px 0 10px; display:flex; gap:12px; align-items:center; font-weight:650 }
+.nt-diff-row { display:grid; grid-template-columns:84px 1fr 1fr; gap:10px; font-size:13px; line-height:1.55; padding:5px 0 }
+.nt-diff-row>span { padding-top:9px; color:var(--muted) }
+.nt-diff-row>div { min-width:0; background:var(--page); padding:8px 12px }
+.nt-diff-row p { margin-top:4px; white-space:pre-wrap; overflow-wrap:anywhere }
+.nt-diff-row:not(.nt-unchanged)>div:last-child { background:var(--accent-soft) }
+.nt-diff-row:not(.nt-unchanged)>div:last-child small { color:var(--accent) }
+.nt-changes-only .nt-unchanged { display:none }
+@media(min-width:1041px) and (min-height:540px) {
+  .nt-timeline { position:sticky; top:12px }
+}
+@media(max-width:1040px) {
+  .nt-history { grid-template-columns:minmax(0,1fr) }
+  .nt-versions { display:flex; overflow-x:auto; padding:0 }
+  .nt-versions button { flex:0 0 auto; width:auto; border-left:none; border-bottom:3px solid transparent }
+  .nt-pager { justify-content:flex-end; padding:6px 12px }
+  .nt-pager button { flex:none }
+  .nt-pager:has(button:disabled+button:disabled) { display:none }
+}
 @media(max-width:1120px) {
   .nt-layout { grid-template-columns:180px minmax(0,1fr) }
   .nt-nav { grid-row:span 2 }
@@ -42,4 +81,9 @@
   .nt-actions .button { flex:auto; padding:6px }
   .nt-pair { grid-template-columns:1fr }
   .nt-fields,.nt-layout .panel-head { padding:12px }
+  .nt-history .panel-head { min-height:44px; padding:10px 12px }
+  .nt-tools { width:100%; justify-content:space-between; gap:6px }
+  .nt-diff { padding:0 12px 10px }
+  .nt-diff-row { grid-template-columns:1fr; gap:4px }
+  .nt-diff-row>span { padding:0 }
 }

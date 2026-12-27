@@ -1,6 +1,22 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { validateMessage } from '../site/notification-templates.js'
+import { compareTemplates, validateMessage } from '../site/notification-templates.js'
+
+test('草稿与发布快照按字段比较，验证码可查不可恢复，未变更项不可选', () => {
+  const sms = {body:'{message}', signature:'',templateId:''}
+  const mail = {subject:'{site}', body:'{message}'}
+  const current = {controlSms:{...sms,body:'{code} {minutes}'}, alarmSms:sms, recoverySms:sms,
+    alarmEmail:mail, recoveryEmail:mail}
+  const archived = structuredClone(current)
+  archived.controlSms.templateId = 'OTP_01'
+  archived.alarmSms = {...sms,signature:'北区',templateId:'NOTIFY_1'}
+  archived.recoveryEmail = {...mail,body:'{message}\n{time}',subject:'{site} 已恢复'}
+  const diff = compareTemplates(current,archived)
+  assert.deepEqual(diff.map(item => item.count), [1,2,0,0,2])
+  assert.deepEqual(diff.filter(item => item.restorable).map(item => item.key), ['alarmSms','recoveryEmail'])
+  assert.deepEqual(diff[1].rows[0], {name:'signature',current:'',archived:'北区',changed:true})
+  assert.deepEqual(diff[4].rows.map(item => item.name), ['subject','body'])
+})
 
 test('操作短信仅可使用操作变量，验证码和有效期必填', () => {
   const check = body => validateMessage('controlSms', {body,signature:'汇能智能',templateId:'SMS_112'})

@@ -11,6 +11,18 @@ const variable = /\{([A-Za-z]+)\}/g
 const copy = object => structuredClone(object)
 const stamp = t => new Date(t).toLocaleString('zh-CN',{hour12:false})
 const version = state => state.revision ? 'V' + state.revision : '内置版本'
+const fieldNames = {signature:'短信签名',templateId:'模板编号',subject:'邮件标题',body:'正文'}
+
+export function compareTemplates(current, archived) {
+  return keys.map(key => {
+    const rows = Object.keys(fieldNames).filter(name => name in current[key]).map(name => ({
+      name, current:current[key][name], archived:archived[key][name],
+      changed:current[key][name] !== archived[key][name],
+    }))
+    const count = rows.filter(row => row.changed).length
+    return {key,rows,count,restorable:key !== 'controlSms' && count > 0}
+  })
+}
 
 export function validateMessage(key,item) {
   const control = key === 'controlSms'
@@ -50,7 +62,9 @@ export function mountNotificationTemplates(root,{showDialog, announce, icon}) {
   const renderText = text => text.replace(variable,(token,k) => fields(selected).includes(k) ? example[k] : token)
   root.innerHTML = '<section class="nt"><header class="page-heading"><div><h1>通知模板</h1>' +
     '<p data-nt-version>正在读取模板…</p></div><div class="nt-actions">' +
-    '<span role="status" data-nt-state></span><button class="button subtle" data-nt-reload>'+icon('refresh',14)+'重新载入</button>' +
+    '<span role="status" data-nt-state></span><button class="button subtle" data-nt-history disabled>'+icon('clock',14)+'发布历史</button>' +
+    '<button class="button subtle" data-nt-back hidden>'+icon('back',14)+'返回编辑</button>' +
+    '<button class="button subtle" data-nt-reload>'+icon('refresh',14)+'重新载入</button>' +
     '<button class="button" data-nt-save disabled>保存草稿</button><button class="button primary" data-nt-publish disabled>发布版本</button>' +
     '</div></header><p data-nt-error role="alert" hidden></p><div class="nt-layout" hidden>' +
     '<div class="panel nt-nav" role="group" aria-label="消息类型">' +
@@ -66,11 +80,120 @@ export function mountNotificationTemplates(root,{showDialog, announce, icon}) {
     '<section class="panel nt-preview"><header class="panel-head"><h2>消息预览</h2><small>仅预览</small></header>' +
     '<div class="nt-paper"><strong data-nt-heading></strong><p data-nt-body></p></div>' +
     '<div class="nt-current"><h3>当前发布内容</h3><p data-nt-reference></p><small data-nt-id></small></div></section>' +
-    '</div></section>'
+    '</div><div class="nt-history" hidden>' +
+    '<section class="panel nt-timeline"><header class="panel-head"><h2>发布历史</h2><small data-nt-range></small></header>' +
+    '<div class="nt-versions" role="group" aria-label="发布版本"></div>' +
+    '<div class="nt-pager"><button class="button subtle small" data-nt-newer>较新版本</button>' +
+    '<button class="button subtle small" data-nt-older>更早版本</button></div></section>' +
+    '<section class="panel nt-comparison"><header class="panel-head"><div><h2 data-nt-compare></h2><p data-nt-total></p></div>' +
+    '<div class="nt-tools"><label><input type="checkbox" data-nt-only>仅看差异</label>' +
+    '<button class="button primary" data-nt-restore disabled>恢复到草稿</button></div></header>' +
+    '<div class="nt-groups"></div></section></div></section>'
   const controls = Array.from(root.querySelectorAll('[data-nt-field]'))
   const editButtons = Array.from(root.querySelectorAll('[data-nt-key]'))
   const input = name => controls.find(e => e.dataset.ntField === name)
   let focused = input('body')
+  const history = query('.nt-history')
+  const restore = query('[data-nt-restore]')
+  const onlyChanges = query('[data-nt-only]')
+  let cursors = [], snapshot
+  const checked = () => Array.from(history.querySelectorAll('[data-nt-pick]:checked'), el => el.dataset.ntPick)
+
+  function changeView(comparing) {
+    history.hidden = !comparing
+    query('.nt-layout').hidden = comparing
+    query('[data-nt-back]').hidden = !comparing
+    for (const button of ['history','save','publish']) query('[data-nt-'+button+']').hidden = comparing
+    if (!comparing) {
+      snapshot = undefined
+      query('.nt-versions').replaceChildren()
+      query('.nt-groups').replaceChildren()
+    }
+  }
+
+  function updateSelection() {
+    const count = checked().length
+    restore.textContent = count ? '恢复到草稿（'+count+'）' : '恢复到草稿'
+    restore.disabled = busy || dirty() || !count
+    history.classList.toggle('nt-changes-only', onlyChanges.checked)
+  }
+
+  function compare(item) {
+    if (snapshot === item) return
+    snapshot = item
+    const groups = compareTemplates(state.templates,item.templates)
+    const count = groups.reduce((sum,group) => sum + group.count,0)
+    query('[data-nt-compare]').textContent = '草稿对比 · '+version(item)
+    query('[data-nt-total]').textContent = (count ? count+' 个字段不同' : '内容一致') +
+      (dirty() ? ' · 请先返回编辑，保存未提交的修改' : '')
+    onlyChanges.checked = count > 0
+    onlyChanges.disabled = !count
+    for (const el of history.querySelectorAll('[data-nt-revision]')) {
+      el.setAttribute('aria-pressed',String(Number(el.dataset.ntRevision) === item.revision))
+    }
+    const sections = query('.nt-groups')
+    sections.replaceChildren()
+    for (const group of groups) {
+      const card = document.createElement('section')
+      card.className = 'nt-diff'+(group.count ? '' : ' nt-unchanged')
+      const pick = group.restorable ? '<input type="checkbox" data-nt-pick="'+group.key+'" '+(dirty()?'disabled':'')+'>' : ''
+      card.innerHTML = '<header><label>'+pick+titles[group.key]+'</label><small>'+
+        (group.key==='controlSms' ? icon('lock',13)+'仅查看' : group.count ? group.count+' 处差异' : '一致')+'</small></header>'
+      for (const row of group.rows) {
+        const line = document.createElement('div')
+        line.className = 'nt-diff-row'+(row.changed ? '' : ' nt-unchanged')
+        line.innerHTML = '<span>'+fieldNames[row.name]+'</span><div><small>当前草稿</small><p></p></div>' +
+          '<div><small>'+version(item)+' 发布内容</small><p></p></div>'
+        const [current, prior] = line.querySelectorAll('p')
+        current.textContent = row.current || '未填写'
+        prior.textContent = row.archived || '未填写'
+        card.append(line)
+      }
+      sections.append(card)
+    }
+    updateSelection()
+    if (history.getBoundingClientRect().top < 0) history.scrollIntoView({block:'start'})
+  }
+
+  function showHistory({items,nextBefore}, page) {
+    if (!items.length) throw new Error('未找到发布版本')
+    cursors = page
+    changeView(true)
+    const list = query('.nt-versions')
+    list.replaceChildren()
+    const newer = query('[data-nt-newer]'), older = query('[data-nt-older]')
+    newer.disabled = page.length === 1
+    older.disabled = !nextBefore
+    newer.onclick = () => loadHistory(cursors.slice(0,-1))
+    older.onclick = () => loadHistory([...cursors,nextBefore])
+    const range = items.length === 1 ? '' : ' – '+version(items.at(-1))
+    query('[data-nt-range]').textContent = version(items[0])+range
+    for (const item of items) {
+      const el = document.createElement('button')
+      el.dataset.ntRevision = item.revision
+      el.innerHTML = '<strong>'+version(item)+'</strong>'+(item.revision === state.revision ? '<span>当前发布</span>' : '') +
+        '<small>'+stamp(item.publishedAt)+'</small>'
+      el.onclick = () => compare(item)
+      list.append(el)
+    }
+    compare(items.find(item => keys.some(key => differs(state.templates[key],item.templates[key]))) || items[0])
+  }
+  function loadHistory(page) {
+    return request('/history',{version:state.version,before:page.at(-1)},page)
+  }
+  query('[data-nt-history]').onclick = () => loadHistory([0])
+  query('[data-nt-back]').onclick = () => {
+    changeView(false)
+    query('[data-nt-history]').focus()
+  }
+  history.onchange = updateSelection
+  restore.onclick = () => {
+    const selectedKeys = checked()
+    const body = {version:state.version,revision:snapshot.revision,keys:selectedKeys}
+    showDialog({title:'恢复到草稿',subtitle:version(snapshot)+' → 当前草稿',
+      content:'<p>'+selectedKeys.map(k=>titles[k]).join('、')+'</p><p>仅覆盖所选模板，'+version(state)+' 继续生效。</p>',
+      confirm:'确认恢复',action:()=>request('/restore',body)})
+  }
 
   function refresh() {
     if (!state) return
@@ -82,6 +205,9 @@ export function mountNotificationTemplates(root,{showDialog, announce, icon}) {
     query('[data-nt-body]').textContent = renderText(current.body)
     query('[data-nt-issue]').textContent = problem || (invalid ? titles[invalid]+'需修正' : '')
     query('[data-nt-state]').textContent = dirty() ? '未保存' : pending() ? '草稿待发布' : state.revision ? '已发布' : '使用内置版本'
+    query('[data-nt-history]').disabled = busy || !state.revision
+    query('[data-nt-back]').disabled = busy
+    if (!history.hidden) updateSelection()
     query('[data-nt-save]').disabled = busy || !!invalid || (!dirty() && state.version > 0)
     query('[data-nt-publish]').disabled = busy || !!invalid || dirty() || !pending()
     query('[data-nt-reset]').disabled = busy || !differs(current,state.defaults[selected])
@@ -118,9 +244,10 @@ export function mountNotificationTemplates(root,{showDialog, announce, icon}) {
     }
     refresh()
   }
-  async function request(action='',body) {
-    if (busy) return
+  async function request(action='',body,page) {
+    if (busy || life.signal.aborted) return
     busy=true
+    history.inert=true
     const error=query('[data-nt-error]')
     error.hidden=true
     query('[data-nt-reload]').disabled=true
@@ -138,21 +265,28 @@ export function mountNotificationTemplates(root,{showDialog, announce, icon}) {
         error.hidden=false
         return
       }
+      if (action==='/history') return showHistory(result,page)
+      if (action==='/restore') selected=body.keys[0]
       state=result
       draft=copy(state.templates)
       query('[data-nt-version]').textContent=version(state)+(state.publishedAt ? '　发布于 '+stamp(state.publishedAt) : '')+
         (state.updatedAt && pending() ? '　草稿保存于 '+stamp(state.updatedAt) : '')
-      query('.nt-layout').hidden=false
+      changeView(false)
       display()
-      if(action) announce(action==='/publish' ? version(state)+' 已发布' : '草稿已保存')
+      if (action==='/restore') {
+        query('.page-heading').scrollIntoView({block:'nearest'})
+        announce('已从 V'+body.revision+' 恢复 '+body.keys.length+' 项到草稿')
+      } else if(action) announce(action==='/publish' ? version(state)+' 已发布' : '草稿已保存')
     } catch {
       error.textContent='模板服务暂不可用，请重新载入并核对版本'
       error.hidden=false
     } finally {
       if(!life.signal.aborted){
         busy=false
+        history.inert=false
         query('[data-nt-reload]').disabled=false
         query('fieldset').disabled=false
+        if (!error.hidden) query('.page-heading').scrollIntoView({block:'nearest'})
         if (!state) query('[data-nt-version]').textContent='未载入'
         refresh()
       }
