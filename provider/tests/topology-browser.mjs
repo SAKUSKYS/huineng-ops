@@ -81,6 +81,28 @@ try {
     await $('.tp-refresh:not([aria-disabled])').waitFor()
   }
   const room = snapshot.sites[1]
+  const diagnostics = {
+    intervalMs:2000, lastAttemptAt:now-2500, attempts:200, delivered:190, failures:10,
+    pointTable:{version:8, acknowledgedVersion:7, conflict:false},
+    outbox:{pending:12, replayed:145, expired:2, retries:6, bytes:10240, oldestAt:now-16000,
+      lastReplayAt:now-18000, paused:false, healthy:true},
+  }
+  room.gateway.diagnostics = diagnostics
+  await reload()
+  assert.match(await $('.tp-details .tp-diagnostics').innerText(), /V8 \/ V7.*待回读.*190 \/ 200.*12 \/ 145 帧/s)
+  assert.match(await $('[data-node="gateway:room"]').innerText(), /待传 12/)
+  assert.ok(await $('.tp-details').evaluate(d=>d.getBoundingClientRect().bottom<=innerHeight))
+  assert.ok(await $('[data-node="gateway:room"]').evaluate(d=>d.getBoundingClientRect().bottom<=innerHeight))
+  await shot('gateway-diagnostics')
+  diagnostics.pointTable.conflict = true
+  await reload()
+  assert.match(await $('.tp-details .tp-diagnostics').innerText(), /模型冲突/)
+  assert.match(await $('[data-node="gateway:room"]').innerText(), /点表冲突/)
+  diagnostics.pointTable.conflict = false
+  diagnostics.pointTable.acknowledgedVersion = 8
+  await reload()
+  assert.match(await $('.tp-details .tp-diagnostics').innerText(), /回读一致/)
+  delete room.gateway.diagnostics
   room.gateways = [room.gateway, { ...room.gateway, id:'room-west', name:'西区采集网关', status:'down' }]
   await reload()
   assert.equal(await $('.tp-legend small').innerText(), '2 个项目 · 3 个网关')
@@ -245,6 +267,7 @@ try {
   await $('.tp-stage .tp-node').first().waitFor()
   snapshot.sites.push(station('feeder','西区高压进线站','offline'), station('north','北区厂房','delayed'),
     { ...station('pending','等待联络站','pending'), gateway:null })
+  snapshot.sites[2].gateway.diagnostics = { ...diagnostics, pointTable:null }
   snapshot.sites[0].gateway.status = 'down'
   await reload()
   await $('[data-node="site:feeder"]').click()
@@ -252,6 +275,10 @@ try {
   assert.doesNotMatch(await $('.tp-details').innerText(),/正常|中断/)
   assert.equal(await $('.tp-details a').count(),0)
   await shot('states')
+  await $('[data-node="gateway:feeder"]').click()
+  assert.match(await $('.tp-details .tp-diagnostics').innerText(), /上次记录.*12 \/ 145 帧/s)
+  assert.doesNotMatch(await $('.tp-details').innerText(), /正常|中断|版本核对/)
+  assert.doesNotMatch(await $('[data-node="gateway:feeder"]').innerText(), /待传/)
   await $('.tp-location').selectOption('remote')
   assert.equal(await $('.tp-pair').count(),3)
   await $('.tp-filters input').fill('north-gateway')
@@ -268,10 +295,16 @@ try {
   await shot('stale')
   failed = false
   snapshot.sites.splice(2)
+  room.gateway.diagnostics = diagnostics
   await reload()
   await $('.tp-warning').waitFor({ state:'hidden' })
   await page.setViewportSize({width:390,height:844})
   await shot('mobile')
+  await $('[data-node="gateway:room"]').click()
+  await $('.tp dialog[open] .tp-diagnostics').waitFor()
+  assert.ok(await $('.tp dialog').evaluate(d=>d.scrollWidth<=d.clientWidth))
+  await shot('gateway-diagnostics-mobile')
+  await page.keyboard.press('Escape')
   await $('[data-node="site:room"]').click()
   await $('.tp dialog[open]').waitFor()
   await page.keyboard.press('Escape')

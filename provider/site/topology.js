@@ -32,6 +32,45 @@ const port = value => Number.isInteger(value) && value > 0 && value <= 65535
 const here = site => site.connection === 'local'
 const source = site => here(site) ? '本机' : '远程'
 const mode = gateway => gateway.mode === 'ingest' ? '设备接入' : '网关生成'
+const count = n => Number.isSafeInteger(n) && n >= 0 ? n.toLocaleString('zh-CN') : '—'
+const version = n => Number.isSafeInteger(n) && n >= 0 ? 'V' + n : '—'
+const diagCurrent = (site, g) => site.linkStatus === 'online' && ['healthy','degraded'].includes(g.status)
+function diagnosticSummary(site, g) {
+  const d = g.diagnostics
+  if (!d || !diagCurrent(site, g)) return mode(g)
+  const q = d.outbox, t = d.pointTable
+  const issue = t?.conflict ? '点表冲突' : q?.paused ? '暂停转发' : q?.healthy === false ? '缓存异常' :
+    q?.pending > 1 ? '待传 ' + count(q.pending) : t && t.acknowledgedVersion !== t.version ? '待回读' : ''
+  if (issue) return mode(g) + ' · <span class="tp-caution">' + issue + '</span>'
+  return t ? mode(g) + ' · ' + version(t.version) : mode(g)
+}
+function diagnostics(site, g) {
+  const d = g.diagnostics
+  if (!d) return ''
+  const t = d.pointTable, q = d.outbox
+  const current = diagCurrent(site, g)
+  const table = !current ? '上次记录' : t?.conflict ? '模型冲突 · 换算暂停' :
+    t?.version === t?.acknowledgedVersion ? '回读一致' : '待回读'
+  const queue = q?.paused ? '暂停转发' : q?.healthy === false ? '缓存异常' : ''
+  return `<section class="tp-diagnostics" aria-label="上报诊断">
+    <h3>上报诊断${current ? '' : ' · 上次记录'}</h3>
+    <dl>
+      ${t ? row('点表配置 / 回读', version(t.version) + ' / ' + version(t.acknowledgedVersion)) +
+        row('版本核对', current && (t.conflict || t.version !== t.acknowledgedVersion)
+          ? '<span class="tp-caution">' + table + '</span>' : table) : ''}
+      ${row('上报间隔', count(d.intervalMs) + ' ms')}
+      ${row('最近确认', time(g.lastDeliveredAt, true))}
+      ${row('上次尝试', time(d.lastAttemptAt, true))}
+      ${row('确认 / 尝试', count(d.delivered) + ' / ' + count(d.attempts))}
+      ${row('失败次数', count(d.failures))}
+      ${q ? row('离线缓存', queue ? '<span class="tp-caution">' + queue + '</span>' : count(q.bytes) + ' B') +
+        row('待传 / 已补传', count(q.pending) + ' / ' + count(q.replayed) + ' 帧') +
+        (q.pending ? row('最早待传', time(q.oldestAt, true)) : '') +
+        (q.lastReplayAt ? row('最近补传', time(q.lastReplayAt, true)) : '') +
+        row('重试 / 过期', count(q.retries) + ' 次 / ' + count(q.expired) + ' 帧') : ''}
+    </dl>
+  </section>`
+}
 const unconfirmed = site => !here(site) && ['pending', 'offline'].includes(site.linkStatus)
 const mark = (state, prefix = '') => {
   const value = Object.hasOwn(states, state) || Object.hasOwn(links, state) ? state : 'unknown'
@@ -60,7 +99,7 @@ function pair(site, selected) {
   const station = node(key('site', site.id), selected, 'site', site.name,
     `${source(site)} · ${esc(site.tenantName || site.tenantId)}`,
     `${mark(site.linkStatus, '管理')}<small title="最近联络 ${time(site.lastContactAt, true)}">${time(site.lastContactAt)}</small>`)
-  const nodes = group.map(g => node(gatewayKey(site, g), selected, 'gateway', g.name || g.id, mode(g),
+  const nodes = group.map(g => node(gatewayKey(site, g), selected, 'gateway', g.name || g.id, diagnosticSummary(site, g),
     `${mark(gatewayState(site, g), '网关')}<small title="最近上报 ${time(g.lastDeliveredAt, true)}">${time(g.lastDeliveredAt)}</small>`))
   const gateway = nodes.length > 1 ? `<div class="tp-gateways">${nodes.join('')}</div>`
     : nodes[0] || '<span class="tp-absent">未绑定网关</span>'
@@ -102,7 +141,7 @@ function details(selected, infrastructure, sites, resolveCustomer) {
     internalLink('inventory', site.id, '实时设备'),
     group.length ? internalLink('gateway-points', site.id, '网关与点表') : '',
   ].join('') : ''
-  return heading + (customer?.actions || '') + `<dl>
+  return heading + (gateway ? diagnostics(site, gateway) : '') + (customer?.actions || '') + `<dl>
     ${row('客户', esc(site.tenantName || site.tenantId))}
     ${isGateway ? row('所属项目', esc(site.name)) : ''}
     ${row('实例编号', esc(site.id))}

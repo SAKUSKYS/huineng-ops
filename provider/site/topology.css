@@ -112,6 +112,15 @@
 .tp dd { text-align:right; }
 .tp dd .tp-mark { justify-content:flex-end; }
 .tp-caution { color:var(--amber); margin-top:8px; font-size:12px; }
+.tp-diagnostics { margin-top:12px; font-variant-numeric:tabular-nums; }
+.tp-diagnostics h3 { color:var(--accent); }
+.tp .tp-diagnostics dl { margin-top:8px; padding:12px 0; }
+.tp-diagnostics dd { overflow-wrap:anywhere; }
+.tp .tp-details:has(.tp-diagnostics) {
+  max-height:max(420px, calc(100dvh - 148px));
+  overflow-y:auto;
+  scrollbar-gutter:stable;
+}
 .tp-actions { border-top:1px solid var(--line); padding-top:16px; gap:8px 16px; }
 .tp-actions svg { width:14px; height:14px; }
 .tp-stale .tp-node, .tp-stale .tp-details, .tp-stale .tp-lines { filter:grayscale(1); }

@@ -1,5 +1,6 @@
 """Live operations view. Remote sites never receive a request from this service."""
 from concurrent.futures import ThreadPoolExecutor
+from copy import deepcopy
 from datetime import datetime
 from threading import Lock
 import time
@@ -53,14 +54,22 @@ def remote_view(site, now):
                 status=data.get("status", "unknown") if current else "unknown",
                 release=data.get("release"), devices=data.get("devices"),
                 onlineDevices=data.get("onlineDevices"), lastSampleAt=data.get("lastSampleAt"),
-                gateway=gateway_view(gateway, current), **mobile_summary(data, now))
+                gateway=gateway_view(gateway, current, now), **mobile_summary(data, now))
 
 
-def gateway_view(info, current=True):
+def gateway_view(info, current=True, now=None):
     if info is None:
         return None
-    return dict(id=info["id"], mode=info["mode"], lastDeliveredAt=info.get("lastDeliveredAt"),
-                status=info.get("status", "unknown") if current else "unknown")
+    result = dict(id=info["id"], mode=info["mode"], lastDeliveredAt=info.get("lastDeliveredAt"),
+                  status=info.get("status", "unknown") if current else "unknown")
+    if "diagnostics" in info:
+        try:
+            from site_link import validate_gateway_diagnostics
+            summary = validate_gateway_diagnostics(info["diagnostics"], now or milliseconds(), info["mode"])
+        except (ImportError, ValueError):
+            return result
+        result["diagnostics"] = deepcopy(summary)
+    return result
 
 
 def read_local(customer, gateway, timeout):
