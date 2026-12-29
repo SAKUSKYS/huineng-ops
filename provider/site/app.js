@@ -186,6 +186,9 @@ const siteStatus = { online: ['在线', 'good'], offline: ['离线', 'amber'], p
 function siteLabel(item, customer) { return siteFor(customer, item)?.name || '站点' }
 
 function sidebar(active) {
+  document.body.classList.toggle('drawer-open', drawerOpen)
+  // 同一栏目刷新时保留菜单滚动和焦点，客户链接及工单数由 customerShortcuts 更新。
+  if (roots.sidebar.querySelector('[aria-current="page"]')?.dataset.page === active) return
   const previous = roots.sidebar.querySelector('.nav-body')?.scrollTop || 0
   const expanded = roots.sidebar.querySelector('.nav-tools')?.open
   const waiting = store.tickets.filter(item => item.status === 'submitted').length
@@ -209,7 +212,6 @@ function sidebar(active) {
     (active !== 'overview' ? '' :
       '<div class="sidebar-foot"><button type="button" class="reset" aria-label="重置本机档案" data-action="reset">' +
       icon('refresh', 14) + '<span>重置本机档案</span></button></div>')
-  document.body.classList.toggle('drawer-open', drawerOpen)
   const scroller = roots.sidebar.querySelector('.nav-body')
   scroller.scrollTop = previous
   const link = scroller.querySelector('[aria-current]')?.getBoundingClientRect()

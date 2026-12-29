@@ -78,6 +78,27 @@ try {
   await visit('records?customer=HN-ESS')
   await main.locator('.ticket-advanced summary').click()
   for(const w of [320,390,768,1366]) await width(w)
+  await visit('customers')
+  await main.locator('#customer-search').waitFor()
+  const menu = page.locator('.nav-body')
+  for (const w of [1366,390]) {
+    await page.setViewportSize({width:w,height:420})
+    if (w === 390) await page.locator('[data-action="menu"]').click()
+    if (!await menu.locator('.nav-tools[open]').count()) await menu.locator('summary').click()
+    const top = await menu.evaluate(node => {
+      node.scrollTop = node.scrollHeight
+      return node.scrollTop
+    })
+    assert.ok(top > 0)
+    const waiting = () => menu.evaluate(node => Number(node.querySelector('.nav-count')?.textContent || 0))
+    const count = await waiting()
+    await page.evaluate(async width => {
+      const { createTicket } = await import('/state.js')
+      await createTicket({customerId:'HN-ESS',siteId:'ESS-01',priority:3,subject:'侧栏刷新 ' + width,description:'核对滚动位置',type:'data'})
+    }, w)
+    assert.equal(await waiting(),count + 1)
+    assert.equal(await menu.evaluate(node => node.scrollTop),top, w + 'px 工单更新后保留菜单滚动位置')
+  }
   assert.deepEqual(errors,[])
   console.log('Service queue, cross-customer isolation, workflow and layouts passed')
 } finally { await browser.close() }
